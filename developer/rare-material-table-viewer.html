@@ -191,6 +191,46 @@
 				background: #eaf2fb;
 			}
 
+			.item-entry {
+				display: inline-flex;
+				align-items: center;
+				gap: 3px;
+			}
+
+			.copy-btn {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				border: 1px solid #cfd8e2;
+				border-radius: 6px;
+				background: #f7fafc;
+				color: #29445d;
+				padding: 4px;
+				cursor: pointer;
+			}
+
+			.copy-btn:hover {
+				background: #eaf2fb;
+			}
+
+			.copy-btn svg {
+				width: 16px;
+				height: 16px;
+			}
+
+			.copy-status {
+				margin: 4px 0 0;
+				font-size: 0.85rem;
+			}
+
+			.copy-status:empty {
+				display: none;
+			}
+
+			.copy-status.is-error {
+				color: #8a2e25;
+			}
+
 			.empty {
 				color: #7a8794;
 				font-size: 0.85rem;
@@ -241,15 +281,6 @@
 				border-radius: 10px;
 				padding: 6px 10px;
 				cursor: pointer;
-			}
-
-			.copy-status {
-				margin: 0;
-				font-size: 0.85rem;
-			}
-
-			.copy-status.error {
-				margin-top: 0;
 			}
 
 			.dialog-body {
@@ -590,10 +621,36 @@
 					} else {
 						const wrap = document.createElement("div");
 						wrap.className = "items-list";
+						const copyStatus = document.createElement("p");
+						copyStatus.className = "copy-status";
+						copyStatus.setAttribute("role", "status");
+						copyStatus.setAttribute("aria-live", "polite");
 						for (const item of craftable) {
-							wrap.appendChild(itemButton(item));
+							const entry = document.createElement("span");
+							entry.className = "item-entry";
+							const copyBtn = document.createElement("button");
+							copyBtn.className = "copy-btn";
+							copyBtn.type = "button";
+							const itemName = item.name || item.item_name || "名称不明";
+							copyBtn.setAttribute("aria-label", `${itemName}のテキストをコピー`);
+							copyBtn.title = "テキストをコピー";
+							copyBtn.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg>';
+							copyBtn.addEventListener("click", async () => {
+								try {
+									if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("クリップボードを利用できません");
+									await navigator.clipboard.writeText(itemText(item));
+									copyStatus.className = "copy-status";
+									copyStatus.textContent = `${itemName}をコピーしました。`;
+								} catch (err) {
+									console.error("クリップボードへのコピーに失敗しました:", err);
+									copyStatus.className = "copy-status is-error";
+									copyStatus.textContent = "コピーに失敗しました。ブラウザの権限や接続を確認してください。";
+								}
+							});
+							entry.append(itemButton(item), copyBtn);
+							wrap.appendChild(entry);
 						}
-						tdItems.appendChild(wrap);
+						tdItems.append(wrap, copyStatus);
 					}
 
 					tr.append(tdRank, tdDice, tdRoll, tdMaterial, tdPrice, tdItems);
@@ -646,9 +703,7 @@
 			function itemText(item) {
 				const name = item.name || item.item_name || "名称不明";
 				const displayName = item.alias && item.alias !== name ? `${item.alias}(${name})` : name;
-				const tags = listify(item.tags)
-					.map((tag) => `[${tag}]`)
-					.join("");
+				const tags = listify(item.tags).map((tag) => `[${tag}]`).join("");
 				const effect = String(item.function ?? "").replace(/\r?\n/g, "");
 				const prefix = item.prefix_function ? `プレフィックスド効果：${String(item.prefix_function).replace(/\r?\n/g, "")}》` : "";
 				return `《${displayName}》${tags} タイミング：${item.timing ?? "－"} 対象：${item.target ?? "－"} 射程：${item.range ?? "－"} 効果・解説：${effect}${prefix}`;
@@ -702,25 +757,8 @@
           <div class="stat-grid">${statHtml}</div>
           ${effectBlock}
           ${recipeBlock}
-          <div>
-            <button type="button" class="item-btn" id="copyItem">テキストをコピー</button>
-            <p class="copy-status" id="copyStatus" role="status" aria-live="polite"></p>
-          </div>
         </div>
       `;
-				const copyStatus = document.getElementById("copyStatus");
-				document.getElementById("copyItem").addEventListener("click", async () => {
-					try {
-						if (!navigator.clipboard || !navigator.clipboard.writeText) throw new Error("クリップボードを利用できません");
-						await navigator.clipboard.writeText(itemText(item));
-						copyStatus.className = "copy-status";
-						copyStatus.textContent = "コピーしました。";
-					} catch (err) {
-						console.error("クリップボードへのコピーに失敗しました:", err);
-						copyStatus.className = "copy-status error";
-						copyStatus.textContent = "コピーに失敗しました。ブラウザの権限や接続を確認してください。";
-					}
-				});
 				el.overlay.style.display = "flex";
 			}
 
