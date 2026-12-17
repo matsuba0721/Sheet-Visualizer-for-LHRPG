@@ -4784,6 +4784,12 @@
 				"condition": "",
 				"text": "《${NAME}》 ${TAGS} SR：${SR}/${MSR} タイミング：${TIMING} 判定：${ROLL} 対象：${TARGET} 射程：${RANGE} コスト：${COST} 制限：${LIMIT} 効果：${FUNCTION}",
 				"isAdvanced": true
+			},
+			{
+				"type": "Effect",
+				"condition": "",
+				"text": "c{魔力} 《${NAME}》回復",
+				"isAdvanced": true
 			}
 		],
 		"3227": [
@@ -4843,6 +4849,18 @@
 				"type": "Explain",
 				"condition": "",
 				"text": "《${NAME}》 ${TAGS} SR：${SR}/${MSR} タイミング：${TIMING} 判定：${ROLL} 対象：${TARGET} 射程：${RANGE} コスト：${COST} 制限：${LIMIT} 効果：${FUNCTION}",
+				"isAdvanced": true
+			},
+			{
+				"type": "Effect",
+				"condition": "",
+				"text": "c{魔力} 《${NAME}》回復",
+				"isAdvanced": true
+			},
+			{
+				"type": "Effect",
+				"condition": "",
+				"text": "C{魔力}+{POW}《${NAME}》回復(因果力)",
 				"isAdvanced": true
 			}
 		],
