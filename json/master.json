@@ -4860,7 +4860,7 @@
 			{
 				"type": "Effect",
 				"condition": "",
-				"text": "C{魔力}+{POW}《${NAME}》回復(因果力)",
+				"text": "c{魔力}+{POW} 《${NAME}》回復(因果力)",
 				"isAdvanced": true
 			}
 		],
