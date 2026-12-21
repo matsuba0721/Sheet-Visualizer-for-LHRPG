@@ -1,0 +1,34 @@
+.topbar{height:72px;background:#252d2d;color:white;display:flex;align-items:center;justify-content:space-between;padding:0 5.2%;border-bottom:3px solid #d4975d;box-sizing:border-box;font-family:"DM Sans","Noto Sans JP",sans-serif}
+.topbar *{box-sizing:border-box}
+.brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
+.brand-mark{font-size:29px;font-weight:800;letter-spacing:-3px;line-height:1}.brand-mark span{color:#e79b60}
+.brand-copy{font-size:12px;font-weight:800;letter-spacing:.1em;line-height:1.2}.brand-copy small{display:block;color:#b9c0bc;font-size:8px;letter-spacing:.16em;margin-top:3px}
+.top-actions{display:flex;align-items:center;gap:27px}
+.topbar{gap:22px}.header-links{display:flex;align-items:center;gap:18px;margin-right:auto;white-space:nowrap}.header-links a{font-size:12px;color:#e3e5e0;text-decoration:none}.header-links a:hover,.header-links a[aria-current=page]{color:#e79b60}.top-actions{margin-left:auto}
+.home-header-links{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}.home-header-links a{font-size:12px}
+.home-brand-row{display:flex;align-items:center;gap:22px;flex-wrap:wrap}.home-brand-row .home-header-links{margin:0}
+.visualizer-link{font-size:12px;color:#e3e5e0;text-decoration:none}.visualizer-link span{color:#d99b66;margin-left:6px}
+.login-button{background:transparent;border:1px solid #aeb8b2;border-radius:4px;padding:9px 16px;color:#fff;font-size:12px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}
+.login-button.has-account{display:flex;align-items:center;gap:8px;padding:4px 9px;max-width:200px}
+.account-avatar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:29px;height:29px;border-radius:50%;overflow:hidden}
+.account-avatar img{display:block;width:23px;height:23px;object-fit:contain;background:transparent}
+.account-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.account-dropdown{position:relative;display:inline-flex;align-items:center}
+.account-dropdown:has(> .login-button[hidden]){display:none}
+.account-caret{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;flex:none}
+.login-button[data-account-menu]{display:inline-flex;align-items:center;gap:8px}
+.account-menu{position:absolute;top:calc(100% + 8px);right:0;z-index:1000;min-width:160px;padding:5px;background:#fff;color:#34342f;border:1px solid #e3e3da;border-radius:5px;box-shadow:0 8px 24px #252d2d40;font-size:13px}
+.account-menu[hidden]{display:none!important}
+.account-menu [hidden]{display:none!important}
+.account-menu a,.account-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:3px;background:transparent;color:#34342f;text-align:left;text-decoration:none;font:inherit;cursor:pointer;white-space:nowrap}
+.account-menu a:hover,.account-menu button:hover,.account-menu a:focus,.account-menu button:focus{background:#fbf5ed;color:#a86a38;outline:none}
+.account-menu button:disabled{opacity:.5;cursor:wait}
+.account-menu-status{margin:5px 8px;color:#a2544c;font-size:11px;white-space:normal}
+[data-theme="dark"] .account-menu{background:#252d2d;color:#f5f5f0;border-color:#53605b;box-shadow:0 8px 24px #0007}
+[data-theme="dark"] .account-menu a,[data-theme="dark"] .account-menu button{color:#f5f5f0}
+[data-theme="dark"] .account-menu a:hover,[data-theme="dark"] .account-menu button:hover,[data-theme="dark"] .account-menu a:focus,[data-theme="dark"] .account-menu button:focus{background:#3b4642;color:#e79b60}
+.home-account{display:inline-flex!important;color:#34342f!important;border-color:#b48054!important}
+.topbar a:focus-visible,.topbar button:focus-visible{outline:2px solid #e79b60;outline-offset:4px}
+@media(max-width:540px){.topbar{height:62px;padding:0 16px}.brand-copy{font-size:10px}.brand-copy small{font-size:7px}.brand-mark{font-size:25px}.top-actions{gap:10px}.visualizer-link{font-size:0}.visualizer-link span{font-size:15px}.login-button{padding:8px 10px;font-size:11px}}
+@media(max-width:540px){.login-button.has-account{max-width:115px;gap:5px;padding:4px 6px}.account-avatar{width:25px;height:25px}.account-avatar img{width:20px;height:20px}}
+@media(max-width:760px){.topbar{height:auto;min-height:62px;flex-wrap:wrap;gap:8px;padding:10px 16px}.header-links{order:3;flex-basis:100%;margin:0;gap:14px}.header-links a{font-size:11px}.top-actions{margin-left:auto}}

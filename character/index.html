@@ -1,367 +1,239 @@
 <!doctype html>
-<html class="no-js" lang="en" dir="ltr">
+<html class="no-js" lang="ja" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta http-equiv="x-ua-compatible" content="ie=edge" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="theme-color" content="#252d2d" />
+		<title>SheetVisualizer for LHRPG</title>
+		<link rel="stylesheet" href="../css/foundation.css" />
+		<link rel="stylesheet" href="../css/app.css" />
+		<link rel="stylesheet" href="../css/site-header.css" />
+		<link rel="stylesheet" href="style.css" />
+		<link rel="icon" href="../favicon.ico" />
+	</head>
 
-<head>
-  <meta charset="utf-8">
-  <meta http-equiv="x-ua-compatible" content="ie=edge">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SheetVisualizer for LHRPG</title>
-  <link rel="stylesheet" href="../css/foundation.css">
-  <link rel="stylesheet" href="../css/app.css">
-  <link rel="icon" href="../favicon.ico">
-</head>
+	<body>
+		<header class="topbar">
+			<a class="brand" href="../"
+				><span class="brand-mark">L<span>H</span></span
+				><span class="brand-copy">LOG HORIZON <small>TRPG SUPPORTER</small></span></a
+			>
+			<nav class="header-links" aria-label="ツール"><a href="./" aria-current="page">シートビジュアライザ</a><a href="../database/skills.html">特技データベース</a><a href="../database/items.html">アイテムデータベース</a></nav>
+			<nav class="top-actions" aria-label="メインナビゲーション">
+				<a class="visualizer-link" href="../character-manager/" aria-label="キャラクター管理" style="display: none"><span class="header-link-label">キャラクター管理</span><span aria-hidden="true">↗</span></a>
+				<button class="header-tool" id="open-elissa-qa" type="button" aria-haspopup="dialog" aria-controls="elissa-qa" aria-label="エリッサの相談窓口 QA検索"><span aria-hidden="true">?</span><span class="header-tool-label">QA検索</span></button>
+				<button class="header-tool" id="open-config" type="button" aria-haspopup="dialog" aria-controls="config-canvas" aria-label="出力・表示設定"><span aria-hidden="true">⚙</span><span class="header-tool-label">設定</span></button>
+				<a class="login-button" id="visualizer-account" data-account-menu href="../auth.html?auth=login">ログイン・登録</a>
+			</nav>
+		</header>
 
-<body>
-  <div class="grid-container">
-    <div class="grid-x grid-padding-x">
-      <div class="large-10 medium-10 small-10 cell">
-        <a href="/"><img src="../img//head_logo.png" style="border-radius: 6px;"></a>
-      </div>
-      <div class="large-2 medium-2 small-2 cell">
-        <a class="secondary button" href="javascript:void(0);" style="float: right;background-color: #999;color: whitesmoke;font-weight: bold;margin: 1em 0;"
-        data-toggle="elissa-qa" onclick="saveScrollTop()">?</a>
-        <a class="button" href="javascript:void(0);" style="float: right;color: whitesmoke;font-weight: bold;margin: 1em 4px;"
-          data-toggle="config-canvas">⚙</a>
-      </div>
-    </div>
-    <hr />
-    <div class="off-canvas position-right" id="config-canvas" data-off-canvas>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 2rem;">
-        <div class="auto cell">
-          <h5>CCFOLIA出力</h5>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-ability" type="checkbox">
-            <label class="switch-paddle" for="output-ability">
-              <span class="show-for-sr">能力値判定</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>能力値判定</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-calc-damege" type="checkbox">
-            <label class="switch-paddle" for="output-calc-damege">
-              <span class="show-for-sr">被ダメ計算</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>被ダメ計算</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-skill" type="checkbox">
-            <label class="switch-paddle" for="output-skill">
-              <span class="show-for-sr">特技</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>特技</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-basic-skill" type="checkbox">
-            <label class="switch-paddle" for="output-basic-skill">
-              <span class="show-for-sr">基本動作特技</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>基本動作特技</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-equipment" type="checkbox">
-            <label class="switch-paddle" for="output-equipment">
-              <span class="show-for-sr">装備アイテム</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>装備アイテム</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-belongings" type="checkbox">
-            <label class="switch-paddle" for="output-belongings">
-              <span class="show-for-sr">所持アイテム</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>所持アイテム</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-consumables-chart" type="checkbox">
-            <label class="switch-paddle" for="output-consumables-chart">
-              <span class="show-for-sr">消耗表</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>消耗表</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-treasure-chart" type="checkbox">
-            <label class="switch-paddle" for="output-treasure-chart">
-              <span class="show-for-sr">財宝表</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>財宝表</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-other-chart" type="checkbox">
-            <label class="switch-paddle" for="output-other-chart">
-              <span class="show-for-sr">その他</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>その他</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 1rem;margin-bottom: 0;">
-        <div class="auto cell">
-          <h6>特技順</h6>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-skill-sort-inherit" type="radio" name="output-skill-sort-group">
-            <label class="switch-paddle" for="output-skill-sort-inherit">
-              <span class="show-for-sr">キャラシの特技順</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>キャラシの特技順</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-skill-sort-timing" type="radio" name="output-skill-sort-group">
-            <label class="switch-paddle" for="output-skill-sort-timing">
-              <span class="show-for-sr">タイミング</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>タイミング</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;" id="output-skill-sort-timing-order">
-        <div class="auto callout cell" style="align-content: space-evenly;">
-          <div style="font-size: x-small;">　　↓ドラッグで並び替え↓</div>
-          <ul style="list-style: none;padding: 0;">
-          </ul>
-        </div>
-      </div>
-      
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-common-to-buttom" type="checkbox">
-            <label class="switch-paddle" for="output-common-to-buttom">
-              <span class="show-for-sr">基本動作を最下部へ</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>基本動作を最下部へ</div>
-        </div>
-      </div>
+		<dialog class="visualizer-dialog settings-dialog" id="config-canvas" aria-labelledby="config-title">
+			<div class="dialog-heading">
+				<div>
+					<span class="dialog-kicker">VISUALIZER SETTINGS</span>
+					<h2 id="config-title">出力・表示設定</h2>
+					<p>変更はこのブラウザに自動保存されます。</p>
+				</div>
+				<button class="dialog-close" type="button" data-close-dialog aria-label="設定を閉じる">×</button>
+			</div>
+			<div class="dialog-body">
+				<section class="settings-section">
+					<h3>ココフォリア出力 <span>CCFOLIA</span></h3>
+					<p>キャラ駒に出力する項目を選んでください。</p>
+					<div class="settings-grid">
+						<label class="setting-option"><input id="output-ability" type="checkbox" /><span>能力値判定</span></label>
+						<label class="setting-option"><input id="output-calc-damege" type="checkbox" /><span>被ダメ計算</span></label>
+						<label class="setting-option"><input id="output-skill" type="checkbox" /><span>特技</span></label>
+						<label class="setting-option"><input id="output-basic-skill" type="checkbox" /><span>基本動作特技</span></label>
+						<label class="setting-option"><input id="output-equipment" type="checkbox" /><span>装備アイテム</span></label>
+						<label class="setting-option"><input id="output-belongings" type="checkbox" /><span>所持アイテム</span></label>
+						<label class="setting-option"><input id="output-consumables-chart" type="checkbox" /><span>消耗表</span></label>
+						<label class="setting-option"><input id="output-treasure-chart" type="checkbox" /><span>財宝表</span></label>
+						<label class="setting-option"><input id="output-other-chart" type="checkbox" /><span>その他</span></label>
+					</div>
+				</section>
+				<section class="settings-section">
+					<h3>特技の並び順 <span>SKILLS</span></h3>
+					<div class="settings-grid">
+						<label class="setting-option"><input id="output-skill-sort-inherit" type="radio" name="output-skill-sort-group" /><span>キャラシの特技順</span></label>
+						<label class="setting-option"><input id="output-skill-sort-timing" type="radio" name="output-skill-sort-group" /><span>タイミング順</span></label>
+					</div>
+					<div id="output-skill-sort-timing-order" class="timing-settings">
+						<p>ドラッグ、または上下ボタンで並び替えられます。</p>
+						<ul aria-label="タイミングの優先順"></ul>
+					</div>
+					<div class="settings-grid">
+						<label class="setting-option"><input id="output-common-to-buttom" type="checkbox" /><span>基本動作を最下部へ</span></label>
+					</div>
+				</section>
+				<section class="settings-section">
+					<h3>表示・その他 <span>GENERAL</span></h3>
+					<div class="settings-grid">
+						<label class="setting-option"><input id="output-alias-only" type="checkbox" /><span>アイテムの別名のみを表示</span></label>
+						<label class="setting-option"
+							><input id="advanced-mode" type="checkbox" /><span>上級者向けモード <small>資料作成中</small></span></label
+						>
+					</div>
+					<label class="history-setting" for="history-items-per-page"
+						><span
+							>履歴の表示件数 <strong><output id="history-items-value">10</output> 件</strong></span
+						><input id="history-items-per-page" type="range" min="5" max="20" value="10" step="1"
+					/></label>
+					<div class="backup-actions"><button class="dialog-button" type="button" onclick="createBackup()">バックアップの作成</button><button class="dialog-button" type="button" onclick="restreBackup()">バックアップから復元</button></div>
+				</section>
+			</div>
+		</dialog>
 
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 0.5rem;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="output-alias-only" type="checkbox">
-            <label class="switch-paddle" for="output-alias-only">
-              <span class="show-for-sr">アイテムの別名のみを表示</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>別名のみを表示</div>
-        </div>
-      </div>
+		<dialog class="visualizer-dialog qa-dialog" id="elissa-qa" aria-labelledby="elissa-title">
+			<div class="dialog-heading">
+				<div>
+					<span class="dialog-kicker">ELISSA’S HELP DESK</span>
+					<h2 id="elissa-title">エリッサの相談窓口</h2>
+					<p>質問・回答からキーワードを検索できます。</p>
+				</div>
+				<button class="dialog-close" type="button" data-close-dialog aria-label="QA検索を閉じる">×</button>
+			</div>
+			<div class="dialog-body">
+				<form id="elissa-qa-form" class="qa-search" role="search">
+					<label for="elissa-qa-keyword">キーワード</label>
+					<div class="qa-search-controls"><input id="elissa-qa-keyword" type="search" placeholder="例：魔力、ヘイト、装備" autocomplete="off" /><button id="elissa-qa-search" class="dialog-button primary" type="submit">検索</button></div>
+				</form>
+				<div class="qa-suggestions"><span>よく使うキーワード</span><button type="button" data-qa-keyword="魔力">魔力</button><button type="button" data-qa-keyword="ヘイト">ヘイト</button><button type="button" data-qa-keyword="装備">装備</button></div>
+				<p id="elissa-qa-status" class="qa-status" role="status" aria-live="polite">QAを読み込んでいます。</p>
+				<button id="elissa-qa-retry" class="dialog-button" type="button" hidden>再読み込み</button>
+				<div id="elissa-qa-search-result" class="qa-results" aria-label="検索結果"></div>
+				<button id="elissa-qa-more" class="dialog-button" type="button" hidden>さらに表示</button>
+			</div>
+		</dialog>
 
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 2em;">
-        <div class="auto cell">
-          <h5>その他</h5>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;">
-        <div class="large-4 medium-4 small-4 cell">
-          <div class="switch tiny" style="margin: 0;">
-            <input class="switch-input" id="advanced-mode" type="checkbox">
-            <label class="switch-paddle" for="advanced-mode">
-              <span class="show-for-sr">上級者向けモード</span>
-            </label>
-          </div>
-        </div>
-        <div class="large-8 medium-8 small-8 cell" style="align-content: space-evenly;">
-          <div>上級者向けモード</div>
-          <div>(資料作成中)</div>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;margin-top: 1rem;">
-        <div class="auto cell">
-          <h6 for="history-items-per-page" style="color: black;margin-bottom: 0.5rem;">履歴の表示件数: <span id="history-items-value">10</span>件</h6>
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;">
-        <div class="large-12 medium-12 small-12 cell">
-          <input id="history-items-per-page" type="range" min="5" max="20" value="10" step="1" style="width: 100%;">
-        </div>
-      </div>
-      <div class="grid-x grid-padding-x" style="color: black;">
-        <div class="auto cell">
-          <div class="expanded button-group">
-            <a class="button" onclick="createBackup()">バックアップの作成</a>
-            <a class="button" onclick="restreBackup()">バックアップから復元</a>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="large reveal" id="elissa-qa" data-reveal>
-      <button class="close-button" data-close aria-label="Close reveal" type="button">
-        <span aria-hidden="true">&times;</span>
-      </button>
-      <h5 style="color: black;">エリッサの相談窓口 QA検索</h5>
-      <div class="grid-x grid-padding-x">
-        <div class="large-10 medium-10 small-10 cell">
-          <input id="elissa-qa-keyword" type="text" placeholder="キーワード" onfocus="this.select();" autocomplete="off" />
-        </div>
-        <div class="large-2 medium-2 small-2 cell">
-          <button id="elissa-qa-search" href="javascript:void(0);" onclick="searchElissaQA();" class="button expanded" style="float: right;">検索</button>
-      </div>
-      <div id="elissa-qa-search-result" class="cell">
-      </div>
-      </div>
-    </div>
-    <div class="grid-x grid-padding-x">
-      <div class="large-12 medium-12 small-12 cell">
-        <div class="input-group">
-          <input id="link" class="input-group-field" type="text" placeholder="キャラクターURL" onfocus="this.select();" autocomplete="off" />
-          <div class="input-group-button">
-            <button id="load" href="javascript:void(0);" onclick="loadCharactor();" class="button">読み込み</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div style="display: flex; align-items: center; position: relative; gap: 0.5rem;">
-      <ul id="character-tabs" class="tabs" data-tabs style="flex: 1; margin-bottom: 0;">
-        <li class="tabs-title is-active"><a class="primary" href="#howto" aria-selected="true"
-            style="display: none;">使い方</a></li>
-      </ul>
-      <button id="tab-sort-toggle" class="button secondary" style="margin: 0; padding: 0.5rem 1rem; background-color: #8a7a6a; color: whitesmoke; border: none; cursor: pointer; font-size: 0.9rem; white-space: nowrap; display: flex; align-items: center; gap: 0.3rem;" title="クリックで並び順を切り替え">
-        <span id="tab-sort-icon" style="font-size: 1.1rem;">⚡</span>
-        <span id="tab-sort-label" style="font-weight: 500;">メイン職順</span>
-      </button>
-      <button id="share-characters-btn" class="button secondary" style="margin: 0; padding: 0.5rem 1rem; background-color: #6a8a7a; color: whitesmoke; border: none; cursor: pointer; font-size: 0.9rem; white-space: nowrap; display: flex; align-items: center; gap: 0.3rem;" title="現在表示されているキャラシのURLをコピー">
-        <span style="font-size: 1.1rem;">⭐</span>
-      </button>
-    </div>
-    <div id="character-contents" class="tabs-content" data-tabs-content="character-tabs">
-      <div class="callout tabs-panel is-active" id="howto">
-        <ul class="accordion" data-accordion>
-          <li class="accordion-item is-active" data-accordion-item>
-            <a href="#" class="accordion-title" style="font-size: x-large;">使い方</a>
-            <div class="accordion-content" data-tab-content>
-              <ol>
-                <li><a href="https://lhrpg.com/lhz/top" target="_blank">ログ・ホライズン冒険窓口</a>から「マイページ」→「あなたの作成した〈冒険者〉」から冒険者を選択する。
-                </li>
-                <li>「基本情報を変更する」から、「外部ツールからの〈冒険者〉データ参照を許可する」にチェックを入れ、「変更を確定する」を選択する。</li>
-                <li>以下の形式のURLを上段のテキストボックスに入力し、「読み込む」を選択する。
-                  <ul>
-                    <li>https://lhrpg.com/lhz/pc?id=XXXXXX</li>
-                    <li>https://lhrpg.com/lhz/pc_status?id=XXXXXX</li>
-                    <li>https://lhrpg.com/lhz/pc_skill?id=XXXXXX</li>
-                    <li>https://lhrpg.com/lhz/pc_item?id=XXXXXX</li>
-                    <li>https://lhrpg.com/lhz/sheets/XXXXXX.html</li>
-                  </ul>
-                  ※いずれのURLでのこのサイトで動作は変わりません。<br>
-                  ※反応しない場合、再度「外部ツールからの〈冒険者〉データ参照を許可する」にチェックを入れ、「変更を確定する」を行ってください。
-                </li>
-                <li>不具合や要望等は<a href="https://marshmallow-qa.com/miriam_hobbies?t=LGdKqe&utm_medium=url_text&utm_source=promotion" target="_blank">こちら</a>に</li>
-              </ol>
-            </div>
-          </li>
-          <li class="accordion-item" data-accordion-item>
-            <a href="#" class="accordion-title" style="font-size: x-large;">このサイトでできること</a>
-            <div class="accordion-content" data-tab-content>
-              <ul>
-                <li>ココフォリア用のキャラ駒を出力する。<br>右上の ⚙ や各キャラの特技ごとに、出力方法をカスタマイズできる。
-                </li>
-                ※設定はブラウザごとに保存されるため、別のパソコン、スマホ等では共有されません。
-                ※設定のバックアップは ⚙ で開かれるメニューの最下部にある「バックアップの作成」から、復元は「バックアップから復元」から行えます。
-                (バックアップから復元した場合、ページの再読み込みが行われます。) 
-                ※特技ごとのチャパレ設定はキャラクターごとに個別です。
-                <li>エネミーデータの駒作成（実装予定）</li>
-                <li>ダメージ計算機（実装予定）</li>
-              </ul>
-            </div>
-          </li>
-          <li class="accordion-item" data-accordion-item>
-            <a href="#" class="accordion-title" style="font-size: x-large;">更新履歴</a>
-            <div class="accordion-content" data-tab-content>
-              <p>2024/11/08 エリッサの相談窓口の質問検索機能を追加</p>
-              <p>2024/11/08 チャパレ編集機能を一時的に封鎖</p>
-              <p>2024/11/08 V2に以降</p>
-              <p>2025/11/24 スウェルバックラーの障壁値をチャパレに出力</p>
-              <p>2025/11/24 騎乗EXパワーを表示&チャパレに出力（ウルフライダー、ホースライディング、方術召喚：グレイウルフ、方術召喚：ユニコーン、方術召喚：ナイトメア、方術召喚：ゴーレム）</p>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <div id="alert" style="position: fixed;top: 0;right: 0;">
+		<dialog class="visualizer-dialog party-dialog" id="party-dialog" aria-labelledby="party-title">
+			<div class="dialog-heading">
+				<div>
+					<span class="dialog-kicker">ADVENTURER PARTY</span>
+					<h2 id="party-title">パーティ登録</h2>
+					<p>現在開いているキャラクターを、名前を付けて保存できます。1アカウント50枠です。</p>
+				</div>
+				<button class="dialog-close" type="button" data-close-dialog aria-label="パーティ画面を閉じる">×</button>
+			</div>
+			<div class="dialog-body">
+				<p id="party-login" class="qa-status" hidden>パーティの保存にはログインが必要です。 <a id="party-login-link" href="../auth.html?auth=login">ログイン・登録へ</a></p>
+				<form id="party-form">
+					<label for="party-name">パーティ名</label>
+					<div class="qa-search-controls"><input id="party-name" maxlength="60" placeholder="例：初めての冒険" required /><button id="party-submit" class="dialog-button primary" type="submit">パーティ登録</button></div>
+					<label for="party-type">種類</label><select id="party-type"></select>
+				</form>
+				<p id="party-members" class="qa-status"></p>
+				<p id="party-quota" class="qa-status" role="status" aria-live="polite"></p>
+				<p id="party-message" class="qa-status" role="status" aria-live="polite"></p>
+				<section class="party-section">
+					<h3>保存済みパーティ</h3>
+					<div id="party-list"></div>
+				</section>
+			</div>
+		</dialog>
 
-  </div>
-  <div class="reveal" id="ccfolia-config" data-reveal>
-    <button class="close-button" data-close aria-label="Close reveal" type="button">
-      <span aria-hidden="true">&times;</span>
-    </button>
-    <h5>ココフォリア出力</h5>
-  </div>
-</div>
-  <script src="../js/vendor/jquery.js"></script>
-  <script src="../js/vendor/what-input.js"></script>
-  <script src="../js/vendor/foundation.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
-  <script src="../js/theme-toggle.js"></script>
-  <script src="app.js"></script>
-</body>
-
+		<main class="grid-container visualizer-workspace">
+			<div class="visualizer-heading">
+				<div>
+					<span class="dialog-kicker">SHEET VISUALIZER</span>
+					<h1>冒険者シート</h1>
+				</div>
+				<span class="visualizer-ornament" aria-hidden="true">✧</span>
+			</div>
+			<div class="visualizer-toolbar" aria-label="キャラクター操作">
+				<button id="tab-sort-toggle" class="toolbar-button" type="button" title="クリックで並び順を切り替え"><span id="tab-sort-icon" aria-hidden="true">⚡</span><span id="tab-sort-label">メイン職順</span></button>
+				<button id="share-characters-btn" class="toolbar-button" type="button" title="現在表示されているキャラシのURLをコピー"><span aria-hidden="true">⭐</span><span>ブックマークURL</span></button>
+				<button id="party-save" class="toolbar-button" type="button" aria-haspopup="dialog" aria-controls="party-dialog"><span aria-hidden="true">＋</span><span>パーティ登録</span></button>
+				<button id="party-open" class="toolbar-button" type="button" aria-haspopup="dialog" aria-controls="party-dialog"><span aria-hidden="true">☷</span><span>パーティ一覧</span></button>
+			</div>
+			<p id="visualizer-sync-status" class="visualizer-sync-status" role="status" aria-live="polite" hidden></p>
+			<div class="grid-x grid-padding-x">
+				<div class="large-12 medium-12 small-12 cell">
+					<div class="input-group">
+						<input id="link" class="input-group-field" type="text" placeholder="キャラクターURL" aria-label="キャラクターURL" onfocus="this.select()" autocomplete="off" />
+						<div class="input-group-button">
+							<button id="load" href="javascript:void(0);" onclick="loadCharactor()" class="button">読み込み</button>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div style="display: flex; align-items: center; position: relative; gap: 0.5rem">
+				<ul id="character-tabs" class="tabs" data-tabs style="flex: 1; margin-bottom: 0">
+					<li class="tabs-title is-active"><a class="primary" href="#howto" aria-selected="true" style="display: none">使い方</a></li>
+				</ul>
+			</div>
+			<div id="character-contents" class="tabs-content" data-tabs-content="character-tabs">
+				<div class="callout tabs-panel is-active" id="howto">
+					<ul class="accordion" data-accordion>
+						<li class="accordion-item is-active" data-accordion-item>
+							<a href="#" class="accordion-title" style="font-size: x-large">使い方</a>
+							<div class="accordion-content" data-tab-content>
+								<ol>
+									<li><a href="https://lhrpg.com/lhz/top" target="_blank" rel="noopener">ログ・ホライズン冒険窓口</a>の「マイページ」から「あなたの作成した〈冒険者〉」を開き、読み込みたい冒険者を選びます。</li>
+									<li>冒険者の「基本情報を変更する」で「外部ツールからの〈冒険者〉データ参照を許可する」をオンにし、「変更を確定する」を押します。未設定の場合はこのサイトで読み込めません。</li>
+									<li>
+										冒険者のURLを上の入力欄に貼り付け、「読み込み」を押します。次の形式はすべて利用でき、動作は同じです。
+										<ul>
+											<li>https://lhrpg.com/lhz/pc?id=XXXXXX</li>
+											<li>https://lhrpg.com/lhz/pc_status?id=XXXXXX</li>
+											<li>https://lhrpg.com/lhz/pc_skill?id=XXXXXX</li>
+											<li>https://lhrpg.com/lhz/pc_item?id=XXXXXX</li>
+											<li>https://lhrpg.com/lhz/sheets/XXXXXX.html</li>
+										</ul>
+										読み込めない場合は、外部参照の設定をもう一度確認してください。入力欄を選ぶと、このブラウザで読み込んだ冒険者の履歴も表示されます。
+									</li>
+									<li>複数の冒険者を開いてタブで切り替えられます。上のツールバーで並び順を変更したり、現在の冒険者一覧のブックマークURLを作成したりできます。</li>
+									<li>ログインすると、現在開いている冒険者を名前付きのパーティとして保存できます。「パーティ一覧」から保存済みパーティを開けます。読み込み履歴はこのブラウザにのみ保存されます。</li>
+									<li>不具合や要望は<a href="https://marshmallow-qa.com/miriam_hobbies?t=LGdKqe&utm_medium=url_text&utm_source=promotion" target="_blank" rel="noopener">こちらの相談窓口</a>からお知らせください。</li>
+								</ol>
+							</div>
+						</li>
+						<li class="accordion-item" data-accordion-item>
+							<a href="#" class="accordion-title" style="font-size: x-large">このサイトでできること</a>
+							<div class="accordion-content" data-tab-content>
+								<ul>
+									<li>冒険者の能力値・特技・アイテムなどを確認し、ココフォリア用のキャラ駒を出力できます。右上の「設定」と各特技の設定から、チャットパレットへの出力内容を調整できます。特技ごとの設定はキャラクター別です。</li>
+									<li>設定はこのブラウザに保存されます。「設定」の「バックアップの作成」で保存し、「バックアップから復元」で読み戻せます。復元後はページが再読み込みされます。</li>
+									<li>右上の「QA検索」から、エリッサの相談窓口の質問と回答を検索できます。空白で区切ると、すべてのキーワードを含むQAを絞り込めます。関連するQAがある特技からも開けます。</li>
+									<li><a href="../database/skills.html">特技データベース</a>と<a href="../database/items.html">アイテムデータベース</a>から、公式データを検索し、アイテムの作成と合計金額を確認できます。</li>
+									<li>ツールバーの「パーティ登録」で現在開いている冒険者を名前付きで保存し、「パーティ一覧」から再び開けます。パーティの保存にはログインが必要です。</li>
+									<li>ログイン中は、表示中の冒険者と選択中のタブをアカウントに保存します。読み込み履歴はこのブラウザにのみ保存され、ログアウトしても残ります。</li>
+									<li>右上のアカウントメニューから、ライト・ダークのカラーテーマを切り替えられます。ログインしていなくても利用できます。</li>
+									<li>エネミーデータの駒作成とダメージ計算機は今後の実装予定です。</li>
+								</ul>
+							</div>
+						</li>
+						<li class="accordion-item" data-accordion-item>
+							<a href="#" class="accordion-title" style="font-size: x-large">更新履歴</a>
+							<div class="accordion-content" data-tab-content>
+								<p>2024/11/08 エリッサの相談窓口の質問検索機能を追加</p>
+								<p>2024/11/08 チャパレ編集機能を一時的に封鎖</p>
+								<p>2024/11/08 V2に以降</p>
+								<p>2025/11/24 スウェルバックラーの障壁値をチャパレに出力</p>
+								<p>2025/11/24 騎乗EXパワーを表示&チャパレに出力（ウルフライダー、ホースライディング、方術召喚：グレイウルフ、方術召喚：ユニコーン、方術召喚：ナイトメア、方術召喚：ゴーレム）</p>
+							</div>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</main>
+		<div id="alert" style="position: fixed; top: 0; right: 0"></div>
+		<div class="reveal" id="ccfolia-config" data-reveal>
+			<button class="close-button" data-close aria-label="Close reveal" type="button">
+				<span aria-hidden="true">&times;</span>
+			</button>
+			<h5>ココフォリア出力</h5>
+		</div>
+		<script src="../js/vendor/jquery.js"></script>
+		<script src="../js/vendor/what-input.js"></script>
+		<script src="../js/vendor/foundation.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
+		<script src="../js/theme-toggle.js"></script>
+		<script src="../js/profile.js"></script>
+		<script src="../js/party-rules.js"></script>
+		<script src="qa-search.js"></script>
+		<script src="cloud.js"></script>
+		<script src="app.js"></script>
+	</body>
 </html>

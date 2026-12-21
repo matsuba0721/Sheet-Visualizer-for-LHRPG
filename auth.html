@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252d2d">
+  <title>ログイン・登録 | ログ・ホライズンTRPG</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="css/site-header.css">
+  <link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">L<span>H</span></span><span class="brand-copy">LOG HORIZON <small>TRPG SUPPORTER</small></span></a>
+    <nav class="header-links" aria-label="ツール"><a href="character/">シートビジュアライザ</a><a href="database/skills.html">特技データベース</a><a href="database/items.html">アイテムデータベース</a></nav>
+    <nav class="top-actions" aria-label="メインナビゲーション"><a class="login-button" id="auth-header-account" data-account-menu href="auth.html?auth=login">ログイン・登録</a></nav>
+  </header>
+  <main class="auth-page">
+    <a class="auth-back" href="character/">← シートビジュアライザへ戻る</a>
+    <section class="auth-card" aria-labelledby="auth-title">
+      <div class="auth-kicker"><span></span> YOUR ACCOUNT</div>
+      <h1 id="auth-title">ログイン</h1>
+      <p id="auth-description">メールアドレスとパスワードでログインできます。</p>
+      <div id="auth-anonymous">
+        <div class="auth-tabs" aria-label="認証方法"><button id="auth-login-tab" type="button" aria-pressed="true">ログイン</button><button id="auth-register-tab" type="button" aria-pressed="false">新規登録</button></div>
+        <form id="auth-form" novalidate>
+          <label>メールアドレス<input id="auth-email" name="email" type="email" autocomplete="email" maxlength="254" required></label>
+          <label id="auth-password-label">パスワード<input id="auth-password" name="password" type="password" autocomplete="current-password" required></label>
+          <p id="auth-password-hint" class="auth-hint" hidden>6文字以上で入力してください。</p>
+          <button id="auth-submit" class="auth-primary" type="submit">ログイン</button>
+        </form>
+        <button id="auth-reset" class="auth-link" type="button">パスワードを忘れた場合</button>
+        <div id="auth-google-area"><p class="auth-divider">または</p><button id="auth-google" class="auth-secondary" type="button">Googleでログイン・登録</button></div>
+      </div>
+      <div id="auth-account" hidden><p id="auth-account-email"></p><a id="auth-mypage" class="auth-primary" href="mypage.html">マイページへ</a><a id="auth-continue" class="auth-secondary" href="character/">続ける</a><button id="auth-logout" class="auth-secondary" type="button">ログアウト</button></div>
+      <p id="auth-message" class="auth-message" role="alert" hidden></p>
+      <p id="auth-help" class="auth-help" hidden><a id="auth-console-link" target="_blank" rel="noopener">Firebaseコンソールでログイン方法を確認する ↗</a></p>
+    </section>
+  </main>
+  <script src="js/theme-toggle.js"></script>
+  <script src="js/profile.js"></script>
+  <script type="module" src="js/auth-page.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="theme-color" content="#252d2d" />
+		<title>アイテムデータベース | ログ・ホライズンTRPG</title>
+		<link rel="icon" href="../favicon.ico" />
+		<link rel="stylesheet" href="../css/site-header.css" />
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body data-page="items">
+		<header class="topbar">
+			<a class="brand" href="../"
+				><span class="brand-mark">L<span>H</span></span
+				><span class="brand-copy">LOG HORIZON <small>TRPG SUPPORTER</small></span></a
+			>
+			<nav class="header-links" aria-label="ツール"><a href="../character/">シートビジュアライザ</a><a href="skills.html">特技データベース</a><a href="items.html" aria-current="page">アイテムデータベース</a></nav>
+			<nav class="top-actions"><a class="login-button" id="database-account" data-account-menu href="../auth.html?auth=login">ログイン・登録</a></nav>
+		</header>
+		<main class="database">
+			<div class="heading">
+				<div>
+					<span class="kicker">LHRPG DATABASE</span>
+					<h1>アイテムデータベース</h1>
+					<p>アイテムを検索・比較し、プレフィックス化とカートの合計金額を確認できます。</p>
+				</div>
+				<div class="heading-links">
+					<a class="cart-jump" href="#cart">カート <span id="cart-count">0</span></a>
+				</div>
+			</div>
+			<p id="status" role="status" aria-live="polite">公式データを読み込んでいます。</p>
+			<p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+			<button id="retry" class="secondary" type="button" hidden>再読み込み</button>
+			<div class="layout">
+				<div>
+					<form id="items-filters" class="filters">
+						<div class="filter-row primary-row">
+							<label class="search-field">アイテム名・別名・タグ・効果・レシピ<input name="query" type="search" placeholder="名前・タグ・効果・レシピで検索" /></label>
+						</div>
+						<fieldset class="filter-row rank-filter">
+							<legend>アイテムランク</legend>
+							<div class="rank-toolbar">
+								<div class="rank-mode-group">
+									<span class="rank-title" aria-hidden="true">アイテムランク</span>
+									<div class="rank-modes">
+										<label><input type="radio" name="rankMode" value="range" checked /><span>ランク範囲</span></label
+										><label><input type="radio" name="rankMode" value="appropriate" /><span>適正ランク</span></label>
+									</div>
+								</div>
+								<div class="rank-controls">
+									<div id="rank-range">
+										<label>下限<select name="min"></select></label><label>上限<select name="max"></select></label>
+									</div>
+									<label id="rank-appropriate" hidden>適正ランク（CR）<input name="appropriate" type="number" min="1" max="99" step="1" placeholder="例：10" /></label>
+								</div>
+							</div>
+							<p class="hint">適正ランクは指定CR以下を表示し、プレフィックス品はIRがCR−5未満の場合に除外します。効果文に失効CRがあるアイテムも、そのCR以上では除外します。</p>
+						</fieldset>
+						<fieldset class="filter-row">
+							<legend>アイテム種別</legend>
+							<div id="item-types" class="toggles" data-group="types"></div>
+						</fieldset>
+						<button id="items-details-toggle" class="details-toggle" type="button" aria-expanded="false" aria-controls="items-details">詳細検索を表示 ▼</button>
+						<div id="items-details" class="details" hidden>
+							<fieldset class="filter-row">
+								<legend>プレフィックス効果（複数選択可）</legend>
+								<div class="effect-controls">
+									<label>効果名・効果文<input id="effect-search" type="search" placeholder="例：気合の、攻撃力" /></label
+									><label
+										>マジックグレード<select id="effect-grade">
+											<option value="">すべて</option>
+											<option value="1">1</option>
+											<option value="2">2</option>
+											<option value="3">3</option>
+										</select></label
+									><label>対応タグ<select id="effect-tag"></select></label><label>必須タグ<select id="effect-required"></select></label>
+								</div>
+								<div id="effect-options" class="effect-options" aria-label="選択できるプレフィックス効果"></div>
+								<div id="selected-effects" class="selected-effects" aria-label="選択中のプレフィックス効果"></div>
+								<p class="hint">選択した効果に対応する一般アイテムを表示します。効果は複数選択できます。</p>
+							</fieldset>
+						</div>
+						<div class="filter-options">
+							<label><input name="showGeneral" type="checkbox" checked /> 一般アイテムを表示</label><label><input name="showEffect" type="checkbox" checked /> 効果・解説を表示</label>
+						</div>
+						<div class="filter-options">
+							<label><input name="crafted" type="checkbox" /> プレフィックス化したアイテムも表示</label><label><input name="showRecipe" type="checkbox" /> レシピを表示</label><button type="reset" class="secondary clear-filters">条件をクリア</button>
+						</div>
+					</form>
+					<div class="result-toolbar">
+						<p id="items-count" class="count"></p>
+						<label
+							>並び順<select id="items-sort" name="sort" form="items-filters">
+								<option value="rank">ランク順</option>
+								<option value="name">名前順</option>
+								<option value="price">価格順</option>
+							</select></label
+						>
+					</div>
+					<div id="items-results" class="results"></div>
+					<div id="items-pagination" class="pagination"></div>
+				</div>
+				<aside id="cart" class="cart">
+					<div class="cart-heading">
+						<h2>カート</h2>
+						<button id="cart-clear" class="secondary" type="button">全削除</button>
+					</div>
+					<p>アイテムと作成済みプレフィックス品を追加できます。数量は1〜99です。</p>
+					<p id="cart-feedback" role="status" aria-live="polite"></p>
+					<div id="cart-items"></div>
+					<div class="cart-total"><span>合計</span><strong id="cart-total">0 G</strong></div>
+					<p class="cart-note">プレフィックス品は一般アイテム＋魔触媒＋製作費です。価格不明のアイテムは追加できません。</p>
+				</aside>
+			</div>
+			<footer>
+				データ提供：<a href="https://lhrpg.com/data/json_api.html" target="_blank" rel="noopener">冒険窓口 JSON API</a> ・ 作成ルール：<a href="https://lhrpg.com/lhz/i?id=1937" target="_blank" rel="noopener">作成手順</a> /
+				<a href="https://lhrpg.com/lhz/i?id=1938" target="_blank" rel="noopener">価格と製作費表</a>
+			</footer>
+		</main>
+		<dialog id="craft-dialog">
+			<div class="craft-heading">
+				<h2 id="craft-title">プレフィックス化</h2>
+				<button id="craft-close" class="secondary" type="button">閉じる</button>
+			</div>
+			<p id="craft-description"></p>
+			<label>付与する効果<select id="craft-effect"></select></label>
+			<div id="craft-preview"></div>
+			<button id="craft-add" class="primary" type="button">カートに追加</button>
+		</dialog>
+		<script src="../js/theme-toggle.js"></script>
+		<script src="../js/profile.js"></script>
+		<script type="module" src="app.js"></script>
+	</body>
+</html>

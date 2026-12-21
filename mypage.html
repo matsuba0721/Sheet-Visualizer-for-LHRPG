@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252d2d"><title>マイページ | ログ・ホライズンTRPG</title>
+  <link rel="icon" href="favicon.ico"><link rel="stylesheet" href="css/site-header.css"><link rel="stylesheet" href="css/auth.css">
+</head>
+<body>
+  <header class="topbar"><a class="brand" href="./"><span class="brand-mark">L<span>H</span></span><span class="brand-copy">LOG HORIZON <small>TRPG SUPPORTER</small></span></a><nav class="header-links" aria-label="ツール"><a href="character/">シートビジュアライザ</a><a href="database/skills.html">特技データベース</a><a href="database/items.html">アイテムデータベース</a></nav><nav class="top-actions" aria-label="メインナビゲーション"><a class="login-button" id="mypage-account" data-account-menu href="mypage.html" hidden></a></nav></header>
+  <main class="auth-page mypage">
+    <a class="auth-back" id="mypage-back" href="character/">← シートビジュアライザへ戻る</a>
+    <section class="auth-card"><div class="auth-kicker"><span></span> YOUR ACCOUNT</div><h1>マイページ</h1><p id="mypage-email"></p><p id="mypage-status" class="auth-message" role="status" aria-live="polite"></p></section>
+    <section class="auth-card"><h2>アカウント名</h2><form id="name-form"><label>アカウント名<input id="account-name" maxlength="30" required></label><button class="auth-primary" type="submit">保存する</button></form></section>
+    <section class="auth-card"><h2>プロフィール画像</h2><p>職業アイコンと背景色を選べます。</p><div class="avatar-preview"><span id="avatar-preview" class="account-avatar" aria-hidden="true"></span><span id="avatar-preview-name"></span></div><form id="avatar-form"><fieldset><legend>職業アイコン</legend><div id="avatar-icons" class="avatar-icons"></div></fieldset><fieldset><legend>背景色</legend><div id="avatar-colors" class="avatar-colors"></div><label class="custom-color">カスタム色<input id="avatar-color" type="color" value="#d4975d"></label></fieldset><button class="auth-primary" type="submit">画像を保存する</button></form></section>
+    <section class="auth-card"><h2>パスワード変更</h2><p id="password-provider" hidden>GoogleアカウントのパスワードはGoogleで管理してください。</p><form id="password-form"><label>現在のパスワード<input id="current-password" type="password" autocomplete="current-password" required></label><label>新しいパスワード<input id="new-password" type="password" autocomplete="new-password" minlength="6" required></label><label>新しいパスワード（確認）<input id="confirm-password" type="password" autocomplete="new-password" minlength="6" required></label><button class="auth-primary" type="submit">パスワードを変更</button></form></section>
+    <section class="auth-card"><h2>データ管理</h2><p>シートの保存済みパーティを確認・削除できます。</p><p id="mypage-party-quota"></p><div id="mypage-parties"></div></section>
+    <section class="auth-card danger"><h2>アカウント削除</h2><p>保存済みパーティ・表示状態・キャラクター管理のキャラクターも削除されます。この操作は取り消せません。ブラウザのローカル履歴は削除されません。</p><form id="delete-form"><label class="delete-confirm"><input id="delete-confirm" type="checkbox" required> アカウントと上記のデータを削除することを確認しました。</label><label id="delete-password-label">現在のパスワード<input id="delete-password" type="password" autocomplete="current-password"></label><button class="auth-danger" type="submit">アカウントを削除</button></form></section>
+  </main>
+  <script src="js/theme-toggle.js"></script><script src="js/profile.js"></script><script src="js/party-rules.js"></script><script type="module" src="js/mypage.js"></script>
+</body>
+</html>

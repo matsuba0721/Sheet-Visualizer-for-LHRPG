@@ -305,8 +305,8 @@ textarea {
 .grid-container {
   padding-right: 0.625rem;
   padding-left: 0.625rem;
-  max-width: 55rem;
-  min-width: 55rem;
+  max-width: 55rem !important;
+  min-width: 55rem !important;
   margin-left: auto;
   margin-right: auto;
 }

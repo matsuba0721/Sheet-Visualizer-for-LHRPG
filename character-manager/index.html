@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252b2c">
+  <title>冒険者の記録 | ログ・ホライズンTRPG</title>
+  <link rel="icon" href="../favicon.ico">
+  <link rel="stylesheet" href="../css/site-header.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-mark">L<span>H</span></span><span class="brand-copy">LOG HORIZON <small>TRPG SUPPORTER</small></span></a>
+    <nav class="header-links" aria-label="ツール"><a href="../character/">シートビジュアライザ</a><a href="../database/skills.html">特技データベース</a><a href="../database/items.html">アイテムデータベース</a></nav>
+    <div class="top-actions"><a class="login-button" id="auth-button" data-account-menu href="../auth.html?auth=login&amp;return=character-manager%2F">ログイン・登録</a></div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <div class="side-heading"><div><span class="eyebrow">YOUR ADVENTURERS</span><h2>冒険者一覧</h2></div><span class="side-symbol">✦</span></div>
+      <p class="side-description">あなたの物語を、ここから。</p>
+      <button class="new-button" id="new-character" type="button"><span>＋</span> 新しいキャラクター</button>
+      <div class="side-list-heading">キャラクター <span id="character-count">0</span></div>
+      <div id="character-list" class="character-list"><p class="list-empty">ログインすると、保存したキャラクターがここに表示されます。</p></div>
+      <div class="sidebar-bottom"><span>✧</span><p>冒険の準備はできていますか？<br><small>すべての物語は、ここから始まる。</small></p></div>
+    </aside>
+
+    <section class="workspace">
+      <div class="workspace-top"><div class="breadcrumbs"><a href="../">ホーム</a><span> / </span><span>キャラクター管理</span></div><span class="top-label">CHARACTER MANAGER</span></div>
+      <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+      <div id="shared-banner" class="shared-banner" hidden>共有されたキャラクターを閲覧しています。編集はできません。 <a href="./">自分のキャラクターを管理する →</a></div>
+      <div class="page-heading"><div><div class="section-kicker"><span></span> CHARACTER SHEET</div><h1>冒険者の記録<span>。</span></h1><p>キャラクターを作成して、あなただけの冒険へ。</p></div><div class="heading-ornament" aria-hidden="true">✧</div></div>
+
+      <div class="editor-shell">
+        <div class="editor-header">
+          <div class="portrait" aria-hidden="true"><div class="portrait-inner"><span>✦</span><small>ADVENTURER</small></div></div>
+          <div class="identity"><div class="identity-overline">YOUR CHARACTER <span id="visibility-label">● 非公開</span></div><h2 id="preview-name">名前未設定</h2><p id="preview-subtitle">種族・メイン職を設定しましょう</p><div class="identity-tags"><span id="preview-rank">CR 1</span><span id="preview-level">LV 1</span><span>冒険者</span></div></div>
+          <div class="editor-actions"><button class="button button-outline" id="unshare-button" type="button" hidden>共有解除</button><button class="button button-outline" id="share-button" type="button" disabled>↗ <span>共有</span></button><button class="button button-primary" id="save-button" type="submit" form="character-form">保存する <span>→</span></button></div>
+        </div>
+        <div class="steps" role="tablist" aria-label="キャラクター編集">
+          <button type="button" class="step active" role="tab" aria-selected="true" aria-controls="panel-profile" id="tab-profile" data-panel="profile"><span>01</span> 基本情報</button>
+          <button type="button" class="step" role="tab" aria-selected="false" aria-controls="panel-abilities" id="tab-abilities" data-panel="abilities" disabled><span>02</span> 能力値</button>
+          <button type="button" class="step" role="tab" aria-selected="false" aria-controls="panel-skills" id="tab-skills" data-panel="skills" disabled><span>03</span> 特技</button>
+          <button type="button" class="step" role="tab" aria-selected="false" aria-controls="panel-equipment" id="tab-equipment" data-panel="equipment" disabled><span>04</span> 装備</button>
+          <button type="button" class="step" role="tab" aria-selected="false" aria-controls="panel-story" id="tab-story" data-panel="story" disabled><span>05</span> PF</button>
+        </div>
+
+        <form id="character-form" novalidate>
+          <fieldset id="editor-fields">
+            <section class="panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile">
+              <div class="panel-heading"><div><span class="eyebrow">THE BEGINNING OF YOUR STORY</span><h3>基本情報</h3><p>まずは、あなたの分身について教えてください。</p></div><span class="panel-number">01</span></div>
+              <h4 class="form-section-title">冒険窓口から取り込み <span>IMPORT</span></h4>
+              <p class="form-hint">キャラクターのURLまたはIDから基本情報・特技・装備と所持品を取り込みます。冒険窓口で「外部ツールからの〈冒険者〉データ参照を許可する」の設定が必要です。現在の該当項目を置き換えます。保存は別途必要です。</p>
+              <div class="form-grid"><label class="wide">キャラクターURLまたはID<input id="character-import-url" type="text" inputmode="url" maxlength="500" placeholder="https://lhrpg.com/lhz/pc?id=..."></label></div>
+              <button id="character-import" class="button button-outline import-button" type="button">キャラクターを取り込む</button>
+              <h4 class="form-section-title">基本情報 <span>PROFILE</span></h4>
+              <div class="form-grid">
+                <label class="wide">キャラクター名 <span class="required">必須</span><input name="name" maxlength="100" required placeholder="キャラクターの名前を入力"></label>
+                <label>種族 <span class="required">必須</span><select name="race"><option value="">選択してください</option></select></label>
+                <label>性別<input name="gender" maxlength="100" placeholder="例：女性"></label>
+                <label>メイン職 <span class="required">必須</span><select name="mainClass"><option value="">選択してください</option></select></label>
+                <label>サブ職<input name="subClass" maxlength="100" placeholder="例：料理人"></label>
+                <label>キャラクターランク <span class="required">必須</span> <small>CR</small><input type="number" name="rank" min="1" max="999" step="1" required value="1"></label>
+                <label>レベル <small>LEVEL</small><input type="number" name="level" min="1" max="999" value="1"></label>
+              </div>
+              <p id="profile-guidance" class="form-hint" aria-live="polite">名前・種族・メイン職・CRを入力すると、各タブを開けます。</p>
+            </section>
+            <section class="panel" id="panel-abilities" role="tabpanel" aria-labelledby="tab-abilities" hidden>
+              <div class="panel-heading"><div><span class="eyebrow">ABILITY SCORES</span><h3>能力値</h3><p>ボーナスを割り振って、技能値を確認しましょう。</p></div><span class="panel-number">02</span></div>
+              <div id="human-bonuses" hidden>
+                <h4 class="form-section-title">ヒューマンの種族ボーナス <span>RACE BONUS</span></h4>
+                <p class="form-hint">異なる2つの能力基本値にそれぞれ＋1します。</p>
+                <div class="form-grid">
+                  <label>能力ボーナス 1 <span class="required">必須</span><select name="humanAbility1"><option value="">選択してください</option><option value="str">STR</option><option value="dex">DEX</option><option value="pow">POW</option><option value="int">INT</option></select></label>
+                  <label>能力ボーナス 2 <span class="required">必須</span><select name="humanAbility2"><option value="">選択してください</option><option value="str">STR</option><option value="dex">DEX</option><option value="pow">POW</option><option value="int">INT</option></select></label>
+                </div>
+                <p id="human-guidance" class="form-hint" aria-live="polite"></p>
+              </div>
+              <h4 class="form-section-title">能力基本値の割り振り <span>BONUS POINTS</span></h4>
+              <p class="form-hint">5点を割り振ります。作成時の能力基本値は7以下です。その後、各能力にCR−1を加えます。</p>
+              <p id="allocation-guidance" class="form-hint" role="status" aria-live="polite"></p>
+              <div class="ability-results" aria-label="能力基本値と能力値">
+                <div class="ability-result"><strong>STR</strong><label>割り振り<select name="bonusStr" aria-label="STR 割り振り"></select></label><label>能力基本値補正<input name="ability_str_modifier" aria-label="STR 能力基本値補正" type="number" min="-9999" max="9999" step="1" value="0"></label><span>能力基本値 <output id="allocated-str">—</output></span><span>能力値 <output id="score-str">—</output></span></div>
+                <div class="ability-result"><strong>DEX</strong><label>割り振り<select name="bonusDex" aria-label="DEX 割り振り"></select></label><label>能力基本値補正<input name="ability_dex_modifier" aria-label="DEX 能力基本値補正" type="number" min="-9999" max="9999" step="1" value="0"></label><span>能力基本値 <output id="allocated-dex">—</output></span><span>能力値 <output id="score-dex">—</output></span></div>
+                <div class="ability-result"><strong>POW</strong><label>割り振り<select name="bonusPow" aria-label="POW 割り振り"></select></label><label>能力基本値補正<input name="ability_pow_modifier" aria-label="POW 能力基本値補正" type="number" min="-9999" max="9999" step="1" value="0"></label><span>能力基本値 <output id="allocated-pow">—</output></span><span>能力値 <output id="score-pow">—</output></span></div>
+                <div class="ability-result"><strong>INT</strong><label>割り振り<select name="bonusInt" aria-label="INT 割り振り"></select></label><label>能力基本値補正<input name="ability_int_modifier" aria-label="INT 能力基本値補正" type="number" min="-9999" max="9999" step="1" value="0"></label><span>能力基本値 <output id="allocated-int">—</output></span><span>能力値 <output id="score-int">—</output></span></div>
+              </div>
+              <p class="form-hint">能力基本値補正はCR成長後に加えます。能力値は補正後の能力基本値を3で割り、端数を切り捨てます。</p>
+              <p id="ability-modifier-guidance" class="form-hint allocation-error" role="status" aria-live="polite"></p>
+              <h4 class="form-section-title">技能値 <span>SKILL VALUES</span></h4>
+              <p class="form-hint">対応する能力値＋2Dが基本です。特技や装備などの合計補正を手入力してください。技能値の固定値は最低0、ダイス数は0以上です。配分途中は暫定値です。</p>
+              <div id="skill-bases" class="skill-bases" aria-label="技能値の判定式"></div>
+              <h4 class="form-section-title">パラメータ <span>PARAMETERS</span></h4>
+              <p class="form-hint">基礎値に各パラメータの補正を加えます。装備や特技の補正は手入力してください。能力値の配分途中は暫定値です。</p>
+              <div id="parameters" class="skill-bases" aria-label="パラメータ"></div>
+            </section>
+            <section class="panel" id="panel-skills" role="tabpanel" aria-labelledby="tab-skills" hidden>
+              <div class="panel-heading"><div><span class="eyebrow">SKILLS</span><h3>特技</h3><p>冒険を支える力を記録しましょう。</p></div><span class="panel-number">03</span></div>
+              <div class="feat-summary" aria-live="polite">
+                <div><strong>戦闘特技</strong><span id="combat-feat-count">—</span></div>
+                <div><strong>一般特技</strong><span id="general-feat-count">—</span></div>
+              </div>
+              <p id="feat-guidance" class="form-hint" role="status" aria-live="polite"></p>
+              <h4 class="form-section-title">取得済み特技 <span>YOUR SKILLS</span></h4>
+              <div id="learned-feats"></div>
+              <p class="form-hint">特技の各項目を入力してください。選択肢にない値は「その他」から直接入力できます。取得条件は自動判定しません。</p>
+              <button id="add-feat" class="button button-outline" type="button">特技を追加</button>
+              <div class="form-grid"><label class="wide">従来の特技メモ <small>NOTES</small><textarea name="skills" rows="5" maxlength="20000" placeholder="選択式に含めない特技やメモを記入"></textarea></label></div>
+            </section>
+            <section class="panel" id="panel-equipment" role="tabpanel" aria-labelledby="tab-equipment" hidden>
+              <div class="panel-heading"><div><span class="eyebrow">EQUIPMENT</span><h3>装備</h3><p>冒険に持っていく装備やアイテムを記録しましょう。</p></div><span class="panel-number">04</span></div>
+              <p class="form-hint">タグは「、」で区切って入力してください。装備の条件や所持品枠の超過は警告しますが、下書きとして保存できます。</p>
+              <div id="equipment-warnings" class="allocation-error equipment-warnings" role="status" aria-live="polite"></div>
+              <h4 class="form-section-title">装備品スロット <span>EQUIPMENT SLOTS</span></h4>
+              <div id="equipment-slots" class="equipment-grid"></div>
+              <h4 class="form-section-title">所持品スロット <span>INVENTORY</span></h4>
+              <div class="form-grid"><label>鞄の追加スロット数<input id="extra-item-slots" type="number" min="0" max="999" step="1" value="0"></label></div>
+              <p id="inventory-count" class="form-hint" aria-live="polite"></p>
+              <div id="inventory-slots" class="equipment-grid"></div>
+              <button id="add-inventory-slot" class="button button-outline" type="button">所持品を追加</button>
+              <div class="form-grid"><label class="wide">従来の装備・所持品メモ <small>NOTES</small><textarea name="equipment" rows="7" maxlength="20000" placeholder="装備や所持品のメモを記入"></textarea></label></div>
+            </section>
+            <section class="panel" id="panel-story" role="tabpanel" aria-labelledby="tab-story" hidden>
+              <div class="panel-heading"><div><span class="eyebrow">PERSONAL FACTORS</span><h3>PF</h3><p>人物タグや絆、冒険者としての物語を設定します。</p></div><span class="panel-number">05</span></div>
+              <p id="pf-data-warning" class="form-hint allocation-error" role="status" aria-live="polite"></p>
+              <h4 class="form-section-title">人物タグ <span>CHARACTER TAGS</span></h4>
+              <p class="form-hint">人物タグを追加・編集できます。</p>
+              <div id="character-tags" class="tag-list"></div>
+              <button id="add-character-tag" class="button button-outline" type="button">人物タグを追加</button>
+              <h4 class="form-section-title">ガイディングクリード <span>GUIDING CREED</span></h4>
+              <p class="form-hint">クリード名・信念・人物タグ・解説を設定します。</p>
+              <div class="form-grid">
+                <label>クリード名<input id="creed-name" maxlength="500"></label>
+                <label>信念<input id="creed-belief" maxlength="20000"></label>
+                <label>人物タグ<input id="creed-tag" maxlength="500"></label>
+                <label class="wide">解説<textarea id="creed-detail" maxlength="20000" rows="3"></textarea></label>
+              </div>
+              <h4 class="form-section-title">コネクション <span>CONNECTIONS</span></h4>
+              <div id="connections" class="pf-list"></div>
+              <button id="add-connection" class="button button-outline" type="button">コネクションを追加</button>
+              <h4 class="form-section-title">ユニオン <span>UNIONS</span></h4>
+              <div id="unions" class="pf-list"></div>
+              <button id="add-union" class="button button-outline" type="button">ユニオンを追加</button>
+              <h4 class="form-section-title">サブ職業履歴 <span>SUB-JOB HISTORY</span></h4>
+              <div id="sub-job-history" class="pf-list"></div>
+              <button id="add-sub-job" class="button button-outline" type="button">サブ職業履歴を追加</button>
+              <h4 class="form-section-title">キャラクター説明 <span>CHARACTER DESCRIPTION</span></h4>
+              <div class="form-grid">
+                <label>プレイヤー名<input name="player" maxlength="100" placeholder="プレイヤー名"></label>
+                <label>ギルド<input name="guild" maxlength="100" placeholder="ギルド"></label>
+                <label class="wide">キャラクター説明<textarea name="notes" rows="8" maxlength="20000" placeholder="性格、外見、背景、冒険に挑む理由など"></textarea></label>
+              </div>
+            </section>
+          </fieldset>
+          <div class="form-footer"><p><span>✧</span> あなたの冒険を、あなたらしく。</p><div class="footer-actions"><button class="delete-button" id="delete-button" type="button" hidden>削除</button><button class="button button-primary" id="footer-save" type="submit">保存する <span>→</span></button></div></div>
+        </form>
+      </div>
+      <p class="page-note">LOG HORIZON TRPG <span>✦</span> CHARACTER MANAGER</p>
+    </section>
+  </main>
+  <script src="../js/theme-toggle.js"></script>
+  <script src="../js/profile.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

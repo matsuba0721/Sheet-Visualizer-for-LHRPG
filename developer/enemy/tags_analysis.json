@@ -1,0 +1,281 @@
+﻿{
+    "tags":  [
+                 {
+                     "tag":  "暗視",
+                     "count":  118,
+                     "percentage":  12.62
+                 },
+                 {
+                     "tag":  "人型",
+                     "count":  94,
+                     "percentage":  10.05
+                 },
+                 {
+                     "tag":  "モブ",
+                     "count":  69,
+                     "percentage":  7.38
+                 },
+                 {
+                     "tag":  "ボス",
+                     "count":  55,
+                     "percentage":  5.88
+                 },
+                 {
+                     "tag":  "物品",
+                     "count":  52,
+                     "percentage":  5.56
+                 },
+                 {
+                     "tag":  "人造",
+                     "count":  42,
+                     "percentage":  4.49
+                 },
+                 {
+                     "tag":  "不死",
+                     "count":  42,
+                     "percentage":  4.49
+                 },
+                 {
+                     "tag":  "精霊",
+                     "count":  41,
+                     "percentage":  4.39
+                 },
+                 {
+                     "tag":  "自然",
+                     "count":  40,
+                     "percentage":  4.28
+                 },
+                 {
+                     "tag":  "幻獣",
+                     "count":  37,
+                     "percentage":  3.96
+                 },
+                 {
+                     "tag":  "ギミック",
+                     "count":  27,
+                     "percentage":  2.89
+                 },
+                 {
+                     "tag":  "ゴブリン",
+                     "count":  27,
+                     "percentage":  2.89
+                 },
+                 {
+                     "tag":  "巨人",
+                     "count":  23,
+                     "percentage":  2.46
+                 },
+                 {
+                     "tag":  "水棲",
+                     "count":  18,
+                     "percentage":  1.93
+                 },
+                 {
+                     "tag":  "火炎",
+                     "count":  17,
+                     "percentage":  1.82
+                 },
+                 {
+                     "tag":  "竜",
+                     "count":  16,
+                     "percentage":  1.71
+                 },
+                 {
+                     "tag":  "植物",
+                     "count":  14,
+                     "percentage":  1.5
+                 },
+                 {
+                     "tag":  "レイド",
+                     "count":  14,
+                     "percentage":  1.5
+                 },
+                 {
+                     "tag":  "オーク",
+                     "count":  12,
+                     "percentage":  1.28
+                 },
+                 {
+                     "tag":  "典災",
+                     "count":  11,
+                     "percentage":  1.18
+                 },
+                 {
+                     "tag":  "クロックワーク",
+                     "count":  11,
+                     "percentage":  1.18
+                 },
+                 {
+                     "tag":  "電撃",
+                     "count":  11,
+                     "percentage":  1.18
+                 },
+                 {
+                     "tag":  "冷気",
+                     "count":  10,
+                     "percentage":  1.07
+                 },
+                 {
+                     "tag":  "コボルド",
+                     "count":  10,
+                     "percentage":  1.07
+                 },
+                 {
+                     "tag":  "精神",
+                     "count":  9,
+                     "percentage":  0.96
+                 },
+                 {
+                     "tag":  "魔法",
+                     "count":  9,
+                     "percentage":  0.96
+                 },
+                 {
+                     "tag":  "ラットマン",
+                     "count":  9,
+                     "percentage":  0.96
+                 },
+                 {
+                     "tag":  "機械",
+                     "count":  8,
+                     "percentage":  0.86
+                 },
+                 {
+                     "tag":  "人間",
+                     "count":  8,
+                     "percentage":  0.86
+                 },
+                 {
+                     "tag":  "オーガ",
+                     "count":  8,
+                     "percentage":  0.86
+                 },
+                 {
+                     "tag":  "冒険者",
+                     "count":  7,
+                     "percentage":  0.75
+                 },
+                 {
+                     "tag":  "天狗",
+                     "count":  7,
+                     "percentage":  0.75
+                 },
+                 {
+                     "tag":  "光輝",
+                     "count":  6,
+                     "percentage":  0.64
+                 },
+                 {
+                     "tag":  "邪毒",
+                     "count":  5,
+                     "percentage":  0.53
+                 },
+                 {
+                     "tag":  "ネイリティー",
+                     "count":  5,
+                     "percentage":  0.53
+                 },
+                 {
+                     "tag":  "天然",
+                     "count":  5,
+                     "percentage":  0.53
+                 },
+                 {
+                     "tag":  "悪夢",
+                     "count":  4,
+                     "percentage":  0.43
+                 },
+                 {
+                     "tag":  "高位保護",
+                     "count":  4,
+                     "percentage":  0.43
+                 },
+                 {
+                     "tag":  "ヤカー",
+                     "count":  3,
+                     "percentage":  0.32
+                 },
+                 {
+                     "tag":  "霊衣",
+                     "count":  3,
+                     "percentage":  0.32
+                 },
+                 {
+                     "tag":  "恐竜",
+                     "count":  3,
+                     "percentage":  0.32
+                 },
+                 {
+                     "tag":  "スパルトイ",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "リザードマン",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "角笛",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "吸血鬼",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "触手",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "分身",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "加速",
+                     "count":  2,
+                     "percentage":  0.21
+                 },
+                 {
+                     "tag":  "剣",
+                     "count":  1,
+                     "percentage":  0.11
+                 },
+                 {
+                     "tag":  "皇帝",
+                     "count":  1,
+                     "percentage":  0.11
+                 },
+                 {
+                     "tag":  "サファギン",
+                     "count":  1,
+                     "percentage":  0.11
+                 },
+                 {
+                     "tag":  "狼",
+                     "count":  1,
+                     "percentage":  0.11
+                 },
+                 {
+                     "tag":  "頭×6",
+                     "count":  1,
+                     "percentage":  0.11
+                 },
+                 {
+                     "tag":  "[頭]×7",
+                     "count":  1,
+                     "percentage":  0.11
+                 },
+                 {
+                     "tag":  "危険",
+                     "count":  1,
+                     "percentage":  0.11
+                 }
+             ],
+    "totalTags":  935,
+    "uniqueTags":  55
+}

@@ -1,0 +1,118 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      function validProfile() {
+        return request.resource.data.keys().hasAll(['email', 'displayName', 'accountName', 'avatarIcon', 'avatarColor', 'createdAt', 'updatedAt']) &&
+          request.resource.data.keys().hasOnly(['email', 'displayName', 'accountName', 'avatarIcon', 'avatarColor', 'createdAt', 'updatedAt']) &&
+          request.resource.data.email is string &&
+          request.resource.data.email.size() <= 320 &&
+          request.resource.data.displayName is string &&
+          request.resource.data.displayName.size() <= 100 &&
+          request.resource.data.accountName is string && request.resource.data.accountName.size() > 0 && request.resource.data.accountName.size() <= 30 &&
+          request.resource.data.avatarIcon in ['guardian', 'samurai', 'monk', 'cleric', 'druid', 'priest', 'assassin', 'swashbuckler', 'bard', 'sorcerer', 'summoner', 'enchanter'] &&
+          request.resource.data.avatarColor is string && request.resource.data.avatarColor.matches('^#[0-9a-fA-F]{6}$') &&
+          request.resource.data.createdAt is timestamp &&
+          request.resource.data.updatedAt is timestamp;
+      }
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null && request.auth.uid == userId && validProfile();
+      allow update: if request.auth != null && request.auth.uid == userId && validProfile() &&
+        request.resource.data.createdAt == resource.data.createdAt;
+      allow delete: if request.auth != null && request.auth.uid == userId;
+      function validMember(member) {
+        return member is map && member.keys().hasOnly(['id', 'url', 'characterName', 'playerName', 'tags', 'date', 'isActive', 'activePanel']) &&
+          member.id is int && member.id > 0 &&
+          member.url is string && member.url.size() <= 500 &&
+          member.characterName is string && member.characterName.size() <= 100 &&
+          member.playerName is string && member.playerName.size() <= 100 &&
+          member.tags is string && member.tags.size() <= 500 &&
+          member.date is string && member.date.size() <= 40 &&
+          member.isActive is bool && member.activePanel in ['skill', 'item', 'other'];
+      }
+      function validMembers(members, limit) {
+        return members is list && members.size() <= limit &&
+          (members.size() == 0 || (validMember(members[0]) &&
+            (members.size() == 1 || validMember(members[1])) &&
+            (members.size() <= 2 || validMember(members[2]))));
+      }
+      match /visualizer/state {
+        allow get: if request.auth != null && request.auth.uid == userId;
+        allow delete: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null && request.auth.uid == userId &&
+          request.resource.data.keys().hasOnly(['displayed', 'history', 'updatedAt']) &&
+          request.resource.data.keys().hasAll(['displayed', 'updatedAt']) &&
+          request.resource.data.updatedAt is timestamp &&
+          validMembers(request.resource.data.displayed, 100) &&
+          (!('history' in request.resource.data) || validMembers(request.resource.data.history, 50));
+      }
+      function quotaRef() {
+        return /databases/$(database)/documents/users/$(userId)/visualizer/partyQuota;
+      }
+      function profileRef() {
+        return /databases/$(database)/documents/users/$(userId);
+      }
+      function partySlots(data) {
+        return data.get('type', '') == 'half' ? 2 :
+          data.get('type', '') == 'full' ? 4 :
+          data.get('type', '') == 'double' ? 8 :
+          data.get('type', '') == 'legion' ? 16 :
+          data.get('type', '') == 'party' ? 1 :
+          data.members.size() <= 6 ? 1 :
+          data.members.size() <= 12 ? 2 :
+          data.members.size() <= 24 ? 4 :
+          data.members.size() <= 48 ? 8 : 16;
+      }
+      function validParty(data) {
+        return data.keys().hasAll(['name', 'members', 'type', 'slots', 'createdAt', 'updatedAt']) &&
+          data.keys().hasOnly(['name', 'members', 'type', 'slots', 'createdAt', 'updatedAt']) &&
+          data.name is string && data.name.size() > 0 && data.name.size() <= 60 &&
+          data.type in ['party', 'half', 'full', 'double', 'legion'] &&
+          data.slots == partySlots(data) &&
+          data.members is list && data.members.size() > 0 &&
+          ((data.type == 'party' && data.members.size() <= 6) ||
+           (data.type == 'half' && data.members.size() <= 12) ||
+           (data.type == 'full' && data.members.size() <= 24) ||
+           (data.type == 'double' && data.members.size() <= 48) ||
+           (data.type == 'legion' && data.members.size() <= 96)) &&
+          validMembers(data.members, 96) &&
+          data.createdAt is timestamp && data.updatedAt is timestamp;
+      }
+      match /visualizer/partyQuota {
+        allow get: if request.auth != null && request.auth.uid == userId;
+        allow create, update: if request.auth != null && request.auth.uid == userId &&
+          request.resource.data.keys().hasOnly(['used', 'updatedAt']) &&
+          request.resource.data.keys().hasAll(['used', 'updatedAt']) &&
+          request.resource.data.used is int && request.resource.data.used >= 0 &&
+          request.resource.data.updatedAt is timestamp;
+        allow delete: if request.auth != null && request.auth.uid == userId && !existsAfter(profileRef());
+      }
+      match /parties/{partyId} {
+        allow get, list: if request.auth != null && request.auth.uid == userId;
+        allow create: if request.auth != null && request.auth.uid == userId &&
+          validParty(request.resource.data) &&
+          existsAfter(quotaRef()) &&
+          getAfter(quotaRef()).data.used <= 50 &&
+          getAfter(quotaRef()).data.used >= request.resource.data.slots &&
+          (!exists(quotaRef()) || getAfter(quotaRef()).data.used == get(quotaRef()).data.used + request.resource.data.slots);
+        allow delete: if request.auth != null && request.auth.uid == userId &&
+          (!existsAfter(profileRef()) ||
+            (existsAfter(quotaRef()) &&
+              (!exists(quotaRef()) || getAfter(quotaRef()).data.used == get(quotaRef()).data.used - partySlots(resource.data))));
+      }
+    }
+    match /characters/{characterId} {
+      allow get: if resource.data.isPublic == true ||
+        (request.auth != null && resource.data.ownerId == request.auth.uid);
+      allow list: if request.auth != null && resource.data.ownerId == request.auth.uid;
+      allow create: if request.auth != null &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.isPublic is bool;
+      allow update: if request.auth != null &&
+        resource.data.ownerId == request.auth.uid &&
+        request.resource.data.ownerId == request.auth.uid &&
+        request.resource.data.isPublic is bool;
+      allow delete: if request.auth != null && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}

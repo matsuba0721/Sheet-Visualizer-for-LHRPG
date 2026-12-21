@@ -1,0 +1,118 @@
+<!doctype html>
+<html class="no-js" lang="ja" dir="ltr">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<meta name="description" content="トークン画像にアルファベットや数字の連番をつけてPNGで保存できます。" />
+		<title>トークン連番メーカー | LHZTRPGサポートツール</title>
+		<link rel="stylesheet" href="../../css/foundation.css" />
+		<link rel="stylesheet" href="../../css/app.css" />
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body>
+		<main class="grid-container token-tool">
+			<header class="token-header">
+				<a href="/" aria-label="トップページへ">
+					<img src="../../img/head_logo.png" alt="LHZTRPGサポートツール" />
+				</a>
+				<a class="back-link" href="/">ツール一覧へ戻る</a>
+			</header>
+
+			<section class="intro">
+				<p class="eyebrow">TOKEN IMAGE TOOL</p>
+				<h1>トークン連番メーカー</h1>
+				<p>トークン画像にアルファベットや数字を重ねて、連番WebP画像を作成します。画像はブラウザー内で処理され、外部には送信されません。</p>
+			</section>
+
+			<div class="tool-layout">
+				<section class="controls-panel" aria-labelledby="settings-heading">
+					<h2 id="settings-heading">画像と設定</h2>
+					<label class="upload-area" for="image-file">
+						<span class="upload-icon" aria-hidden="true">＋</span>
+						<strong>トークン画像を選択</strong>
+						<span>クリックまたは画像をここにドロップ</span>
+						<small>PNG・JPEG・WebP</small>
+						<input id="image-file" type="file" accept="image/png,image/jpeg,image/webp" />
+					</label>
+
+					<div class="control-grid">
+						<label for="file-name">保存名</label>
+						<input id="file-name" type="text" value="token" maxlength="100" autocomplete="off" />
+
+						<label for="sequence-type">連番の種類</label>
+						<select id="sequence-type">
+							<option value="alphabet">アルファベット (A, B, C...)</option>
+							<option value="number">数字 (1, 2, 3...)</option>
+						</select>
+
+						<label for="sequence-start">開始文字</label>
+						<input id="sequence-start" type="text" value="A" maxlength="6" autocomplete="off" />
+
+						<label for="sequence-count">作成数 <span>最大100個</span></label>
+						<input id="sequence-count" type="number" min="1" max="100" step="1" value="6" />
+
+						<label for="font-family">フォント</label>
+						<select id="font-family">
+							<option value="sans-serif">ゴシック</option>
+							<option value="serif">明朝</option>
+							<option value="monospace">等幅</option>
+							<option value="Arial, sans-serif">Arial</option>
+							<option value="'Yu Gothic', sans-serif">游ゴシック</option>
+							<option value="Meiryo, sans-serif">メイリオ</option>
+						</select>
+
+						<label for="font-size">文字サイズ <span>px</span></label>
+						<input id="font-size" type="number" min="8" max="300" step="1" value="48" />
+
+						<label for="font-color">文字色</label>
+						<div class="color-control">
+							<input id="font-color" type="color" value="#ffffff" />
+							<output id="font-color-value" for="font-color">#FFFFFF</output>
+						</div>
+
+						<label for="position-x">文字位置 <span>X / Y (%)</span></label>
+						<div class="position-control">
+							<label class="visually-hidden" for="position-x">横位置</label>
+							<input id="position-x" type="number" min="0" max="100" step="1" value="50" />
+							<span aria-hidden="true">X</span>
+							<label class="visually-hidden" for="position-y">縦位置</label>
+							<input id="position-y" type="number" min="0" max="100" step="1" value="50" />
+							<span aria-hidden="true">Y</span>
+						</div>
+					</div>
+					<label class="bold-control" for="font-bold">
+						<input id="font-bold" type="checkbox" checked />
+						太字にする
+					</label>
+					<p class="position-hint">保存名と連番を組み合わせて「保存名_連番.webp」で保存します。プレビュー上をクリック、またはドラッグして文字位置を調整できます。</p>
+					<p id="status-message" class="status-message" role="status" aria-live="polite">画像を読み込んでください。</p>
+					<button id="generate-button" class="button generate-button" type="button" disabled>連番画像を作成</button>
+				</section>
+
+				<section class="preview-panel" aria-labelledby="preview-heading">
+					<div class="section-heading">
+						<div>
+							<h2 id="preview-heading">プレビュー</h2>
+							<p>クリック／ドラッグで文字の位置を指定</p>
+						</div>
+						<span id="image-dimensions" class="image-dimensions"></span>
+					</div>
+					<div id="preview-stage" class="preview-stage">
+						<div id="preview-empty" class="preview-empty">
+							<span aria-hidden="true">▧</span>
+							<p>画像を選択すると<br />ここにプレビューが表示されます</p>
+						</div>
+						<canvas id="preview-canvas" aria-label="文字位置調整用の画像プレビュー" hidden></canvas>
+					</div>
+					<div class="results-heading">
+						<h2>作成した画像</h2>
+						<span id="result-count"></span>
+					</div>
+					<div id="results-grid" class="results-grid" aria-live="polite"></div>
+				</section>
+			</div>
+		</main>
+		<script src="../../js/theme-toggle.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

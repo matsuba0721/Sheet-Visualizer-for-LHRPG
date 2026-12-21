@@ -122,6 +122,16 @@ const _characters = new Object();
 const _localStorage = new LocalStorage();
 var __currentScrollTop = 0;
 var __historyCurrentPage = 1;
+let elissaQA = [];
+let elissaQAState = "loading";
+let elissaQAPromise;
+let elissaQASearch = "";
+let elissaQALimit = 20;
+let accountReady = Promise.resolve();
+let cloudStateReady = false;
+let restoringCharacters = false;
+let stateTimer;
+let partyItems = [];
 
 init();
 
@@ -251,6 +261,9 @@ function hideLoadingPanel() {
 function init() {
 	const loadButton = document.getElementById("load");
 	loadButton.disabled = true;
+	initializeVisualizerDialogs();
+	loadElissaQA();
+	accountReady = initializeAccount();
 
 	copy(_config, _localStorage.Read("config"));
 
@@ -337,40 +350,59 @@ function init() {
 	const outputSkillSortByTimingOrderList = document.getElementById("output-skill-sort-timing-order");
 	outputSkillSortByTimingOrderList.style.display = _config.ccforiaOutput.skillSort.byTiming ? "" : "none";
 	const timingUList = outputSkillSortByTimingOrderList.getElementsByTagName("ul")[0];
+	const updateTimingOrder = (save = true) => {
+		if (save) {
+			_config.ccforiaOutput.skillSort.timingOrder = Array.from(timingUList.children, (item) => item.dataset.timing);
+			_localStorage.Write("config", _config);
+		}
+		for (const [index, item] of Array.from(timingUList.children).entries()) {
+			item.querySelector('[data-direction="up"]').disabled = index === 0;
+			item.querySelector('[data-direction="down"]').disabled = index === timingUList.children.length - 1;
+		}
+	};
 	for (let index = 0; index < _config.ccforiaOutput.skillSort.timingOrder.length; index++) {
 		const timing = _config.ccforiaOutput.skillSort.timingOrder[index];
 		const li = document.createElement("li");
 		li.id = `output-skill-sort-timing-order-${index}`;
+		li.dataset.timing = timing;
 		li.draggable = true;
-		li.textContent = timing;
-		li.style.cursor = "pointer";
-		li.style.fontSize = "small";
-		li.classList.add("bg-surface");
-		li.style.margin = "2px";
-		li.style.border = "1px solid #d4c4b4";
-		li.style.borderRadius = "4px";
-		li.style.padding = "4px 8px";
+		const grip = document.createElement("span");
+		grip.textContent = "⠿";
+		grip.setAttribute("aria-hidden", "true");
+		const label = document.createElement("span");
+		label.textContent = timing;
+		li.append(grip, label);
+		for (const [direction, symbol] of [["up", "↑"], ["down", "↓"]]) {
+			const button = document.createElement("button");
+			button.type = "button";
+			button.dataset.direction = direction;
+			button.textContent = symbol;
+			button.setAttribute("aria-label", `${timing}を${direction === "up" ? "上" : "下"}へ`);
+			button.addEventListener("click", () => {
+				if (direction === "up" && li.previousElementSibling) li.previousElementSibling.before(li);
+				if (direction === "down" && li.nextElementSibling) li.nextElementSibling.after(li);
+				updateTimingOrder(false);
+			});
+			li.append(button);
+		}
 		li.ondragstart = function (event) {
-			event.dataTransfer.setData("text/plain", event.target.id);
+			event.dataTransfer.setData("text/plain", li.id);
 		};
 		li.ondragover = function (event) {
 			event.preventDefault();
-			this.style.borderTop = "3px solid #d4a574";
-		};
-		li.ondragleave = function () {
-			this.style.borderTop = "";
+			if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
 		};
 		li.ondrop = function (event) {
 			event.preventDefault();
-			let id = event.dataTransfer.getData("text");
-			let element_drag = document.getElementById(id);
-			this.before(element_drag, this);
-			this.style.borderTop = "";
-			_config.ccforiaOutput.skillSort.timingOrder = Array.from(element_drag.parentNode.querySelectorAll("li"), (x) => x.textContent);
-			_localStorage.Write("config", _config);
+			const dragged = document.getElementById(event.dataTransfer.getData("text/plain"));
+			if (dragged && dragged !== li && dragged.parentNode === timingUList) {
+				li.before(dragged);
+				updateTimingOrder();
+			}
 		};
 		timingUList.appendChild(li);
 	}
+	updateTimingOrder();
 
 	const commonToButtomCheckBox = document.getElementById("output-common-to-buttom");
 	commonToButtomCheckBox.checked = _config.ccforiaOutput.skillSort.isCommonToButtom;
@@ -380,7 +412,7 @@ function init() {
 	});
 
 	const aliasOnlyCheckBox = document.getElementById("output-alias-only");
-	aliasOnlyCheckBox.checked = _config.isAliasOnly;
+	aliasOnlyCheckBox.checked = _config.ccforiaOutput.isAliasOnly;
 	aliasOnlyCheckBox.addEventListener("change", (event) => {
 		_config.ccforiaOutput.isAliasOnly = event.target.checked;
 		_localStorage.Write("config", _config);
@@ -500,87 +532,399 @@ function init() {
 			// 少し遅延させて、ポップアップ内のクリックを処理可能にする
 			setTimeout(() => hideHistoryPopup(), 200);
 		});
-		document.getElementById("elissa-qa-keyword").addEventListener("keydown", (event) => {
-			if (event.key === "Enter") {
-				searchElissaQA();
-			}
-		});
+		await elissaQAPromise;
+		await accountReady;
 
 		// URLパラメータからキャラクターを読み込み
 		const characterIdsFromUrl = getCharacterIdsFromUrl();
+		const partyId = getUrlParameter("party");
 		if (characterIdsFromUrl.length > 0) {
-			// ローディングパネルを表示
-			showLoadingPanel();
-
-			for (const characterId of characterIdsFromUrl) {
-				const url = `https://lhrpg.com/lhz/pc?id=${characterId}`;
-				try {
-					await loadCharactorFrom(url, "skill", true); // 自動読み込みフラグ
-				} catch (err) {
-					console.error(`Failed to load character ${characterId}:`, err);
-				}
-			}
-
-			// ローディングパネルを非表示
-			hideLoadingPanel();
-		}
-
-		// 前回表示していたキャラクター群を自動読み込み（順番に）
-		const lastViewedCharacters = _localStorage.Read("lastViewedCharacterUrls", []);
-		if (Array.isArray(lastViewedCharacters) && lastViewedCharacters.length > 0) {
-			// URLパラメータで読み込み済みの場合はスキップ
-			if (characterIdsFromUrl.length === 0) {
-				// ローディングパネルを表示
-				showLoadingPanel();
-
-				let activeCharacterId = null;
-
-				for (const characterInfo of lastViewedCharacters) {
-					// 後方互換性：文字列の場合は従来形式
-					const url = typeof characterInfo === "string" ? characterInfo : characterInfo.url;
-					const isActive = typeof characterInfo === "object" ? characterInfo.isActive : false;
-					const activePanel = typeof characterInfo === "object" ? characterInfo.activePanel : "skill";
-
-					if (url) {
-						await loadCharactorFrom(url, activePanel, true); // 自動読み込みフラグ
-						if (isActive) {
-							activeCharacterId = getCharactorId(url);
-						}
-					}
-				}
-
-				// アクティブなキャラクターのタブをクリック
-				if (activeCharacterId !== null) {
-					setTimeout(() => {
-						const tabs = document.querySelectorAll(`[data-characte-id="${activeCharacterId}"]`);
-						if (tabs.length > 0) {
-							tabs[0].click();
-						}
-					}, 100);
-				}
-
-				// ローディングパネルを非表示
-				hideLoadingPanel();
-			}
+			await restoreCharacters(characterIdsFromUrl.map((id) => ({ id, url: `https://lhrpg.com/lhz/pc?id=${id}`, isActive: false, activePanel: "skill" })));
+		} else if (partyId && VisualizerCloud.current()) {
+			try {
+				const party = await VisualizerCloud.party(partyId);
+				if (party) await restoreCharacters(party.members);
+				else syncMessage("指定されたパーティが見つかりません。");
+				const url = new URL(location.href);
+				url.searchParams.delete("party");
+				history.replaceState(null, "", url);
+			} catch (error) { console.error("パーティの取得", error); syncMessage("パーティを取得できませんでした。"); }
+		} else {
+			await restoreCharacters(_localStorage.Read("lastViewedCharacterUrls", []));
 		}
 	});
 
-	$("#elissa-qa").on("closed.zf.reveal", (e) => {
-		loadScrollTop();
-	});
 	document.documentElement.addEventListener("scroll", (event) => {});
 }
+
+function initializeVisualizerDialogs() {
+	for (const [buttonId, dialogId] of [["open-config", "config-canvas"], ["open-elissa-qa", "elissa-qa"]]) {
+		const button = document.getElementById(buttonId);
+		const dialog = document.getElementById(dialogId);
+		button.addEventListener("click", () => openVisualizerDialog(dialog));
+		dialog.querySelector("[data-close-dialog]").addEventListener("click", () => dialog.close());
+		dialog.addEventListener("keydown", (event) => {
+			if (event.key === "Escape") {
+				event.preventDefault();
+				dialog.close();
+			}
+		}, true);
+		dialog.addEventListener("click", (event) => {
+			if (event.target !== dialog) return;
+			const box = dialog.getBoundingClientRect();
+			if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) dialog.close();
+		});
+		dialog.addEventListener("close", () => {
+			if (dialogId === "elissa-qa") loadScrollTop();
+			button.focus({ preventScroll: true });
+		});
+	}
+	const partyDialog = document.getElementById("party-dialog");
+	for (const type of VisualizerCloud.partyRules.types) {
+		const option = document.createElement("option");
+		option.value = type.id;
+		option.textContent = `${type.label}（${type.slots}枠・最大${type.members}名）`;
+		document.getElementById("party-type").append(option);
+	}
+	document.getElementById("party-type").addEventListener("change", renderPartyMembers);
+	for (const button of [document.getElementById("party-save"), document.getElementById("party-open")]) {
+		button.addEventListener("click", () => openParty(button.id === "party-save"));
+	}
+	partyDialog.querySelector("[data-close-dialog]").addEventListener("click", () => partyDialog.close());
+	partyDialog.addEventListener("keydown", (event) => {
+		if (event.key === "Escape") { event.preventDefault(); partyDialog.close(); }
+	}, true);
+	partyDialog.addEventListener("click", (event) => {
+		if (event.target !== partyDialog) return;
+		const box = partyDialog.getBoundingClientRect();
+		if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) partyDialog.close();
+	});
+	document.getElementById("party-form").addEventListener("submit", registerParty);
+	document.getElementById("visualizer-account").addEventListener("click", (event) => {
+		if (event.defaultPrevented || VisualizerCloud.current()) return;
+		event.preventDefault();
+		goToAuth();
+	});
+	document.getElementById("party-login-link").addEventListener("click", (event) => { event.preventDefault(); goToAuth(); });
+	const form = document.getElementById("elissa-qa-form");
+	form.addEventListener("submit", (event) => { event.preventDefault(); searchElissaQA(); });
+	document.getElementById("elissa-qa-keyword").addEventListener("search", searchElissaQA);
+	document.getElementById("elissa-qa-retry").addEventListener("click", () => loadElissaQA());
+	document.getElementById("elissa-qa-more").addEventListener("click", () => {
+		elissaQALimit += 20;
+		searchElissaQABy(elissaQASearch, elissaQALimit);
+	});
+	for (const button of document.querySelectorAll("[data-qa-keyword]")) {
+		button.addEventListener("click", () => {
+			document.getElementById("elissa-qa-keyword").value = button.dataset.qaKeyword;
+			searchElissaQA();
+		});
+	}
+}
+
+	function goToAuth(mode = "login") {
+		if (Object.keys(_characters).length) sessionStorage.setItem("visualizer-login-draft", JSON.stringify(saveCharacterStates(false)));
+		location.assign(`../auth.html?auth=${mode}`);
+	}
+
+	function syncMessage(text = "") {
+		const element = document.getElementById("visualizer-sync-status");
+		element.textContent = text;
+		element.hidden = !text;
+	}
+
+	function updateAccount(profile = null) {
+		const link = document.getElementById("visualizer-account");
+		const user = VisualizerCloud.current();
+		ProfileUI.accountLink(link, user, profile, user ? "../mypage.html" : "../auth.html?auth=login", { onLogin: goToAuth, beforeLogout: flushCloudState });
+		document.getElementById("party-login").hidden = Boolean(user);
+		document.getElementById("party-submit").disabled = !user;
+	}
+
+	async function initializeAccount() {
+		updateAccount();
+		const user = await VisualizerCloud.start();
+		updateAccount();
+		if (user) {
+			void VisualizerCloud.profile().then((profile) => {
+				if (VisualizerCloud.current()?.uid === user.uid) updateAccount(profile);
+			}).catch((error) => console.error("プロフィールの取得", error));
+			const previousUid = localStorage.getItem("visualizer-account-uid");
+			const draft = sessionStorage.getItem("visualizer-login-draft");
+			let local = VisualizerCloud.readAccountState(localStorage, user.uid);
+			if (!local && (!previousUid || previousUid === user.uid)) {
+				const legacy = _localStorage.Read(VisualizerCloud.stateKey, []);
+				if (legacy.length) local = { displayed: legacy, updatedAt: null };
+			}
+			if (!local && previousUid && previousUid !== user.uid) {
+				local = { displayed: [], updatedAt: null };
+				_localStorage.Write(VisualizerCloud.stateKey, []);
+			}
+			localStorage.setItem("visualizer-account-uid", user.uid);
+			if (draft) {
+				try { local = { displayed: JSON.parse(draft), updatedAt: Date.now() }; } catch (error) { console.error("表示状態の復元", error); }
+				sessionStorage.removeItem("visualizer-login-draft");
+			}
+			try {
+				const remote = await VisualizerCloud.load();
+				const merged = VisualizerCloud.mergeState(remote, local, Boolean(draft));
+				const remoteTime = VisualizerCloud.timestamp(remote?.updatedAt);
+				const localTime = VisualizerCloud.timestamp(local?.updatedAt);
+				const legacyRecovery = localTime === null && remote?.displayed?.length === 0 && local?.displayed?.length;
+				const selectedTime = draft || legacyRecovery ? Date.now() : localTime !== null && (remoteTime === null || localTime > remoteTime) ? localTime : remoteTime ?? Date.now();
+				VisualizerCloud.writeAccountState(localStorage, user.uid, merged.displayed, selectedTime);
+				_localStorage.Write(VisualizerCloud.stateKey, merged.displayed);
+			} catch (error) {
+				console.error("表示状態の取得", error);
+				syncMessage("サーバーの表示状態を取得できませんでした。接続状況やFirestoreのルールを確認してください。");
+				if (local) _localStorage.Write(VisualizerCloud.stateKey, local.displayed);
+			}
+		}
+		cloudStateReady = true;
+		VisualizerCloud.subscribe((next, previous) => {
+			if (previous?.uid && previous.uid !== next?.uid) {
+				localStorage.removeItem(VisualizerCloud.stateKey);
+				localStorage.removeItem("visualizer-account-uid");
+				sessionStorage.removeItem("visualizer-login-draft");
+				location.reload();
+			} else if (!previous && next) {
+				location.reload();
+			}
+		});
+	}
+
+	function persistCloudState() {
+		if (!cloudStateReady || !VisualizerCloud.current()) return;
+		clearTimeout(stateTimer);
+		stateTimer = setTimeout(flushCloudState, 250);
+	}
+
+	function flushCloudState() {
+		clearTimeout(stateTimer);
+		if (!cloudStateReady || !VisualizerCloud.current()) return Promise.resolve();
+		const user = VisualizerCloud.current();
+		const displayed = VisualizerCloud.readAccountState(localStorage, user.uid)?.displayed ?? _localStorage.Read(VisualizerCloud.stateKey, []);
+		return VisualizerCloud.save(displayed).catch((error) => {
+			console.error("表示状態の保存", error);
+			syncMessage("サーバーへの表示状態の保存に失敗しました。接続状況やFirestoreのルールを確認してください。");
+		});
+	}
+
+	window.addEventListener("pagehide", flushCloudState);
+
+	async function restoreCharacters(items) {
+		const values = Array.isArray(items) ? items : [];
+		if (!values.length) { saveCharacterStates(); return; }
+		restoringCharacters = true;
+		showLoadingPanel();
+		const failed = [];
+		try {
+			for (const item of values) {
+				const url = typeof item === "string" ? item : item.url;
+				if (!url) continue;
+				if (await loadCharactorFrom(url, item.activePanel || "skill", true)) selectCharacterPanel(getCharactorId(url), item.activePanel || "skill");
+				else failed.push(item);
+			}
+			const active = values.find((item) => item.isActive);
+			const first = values[0]?.url || values[0];
+			const id = active?.id || (typeof first === "string" ? getCharactorId(first) : null);
+			const tab = document.querySelector(`[data-characte-id="${id}"]`);
+			if (tab) tab.click();
+		} finally {
+			restoringCharacters = false;
+			hideLoadingPanel();
+			saveCharacterStates(true, failed);
+		}
+	}
+
+function selectCharacterPanel(id, panel) {
+	const container = document.getElementById(`panel${id}`);
+	if (!container) return;
+	const button = [...container.querySelectorAll(".button-group .button")].find((item) => item.getAttribute("element-grid-id")?.startsWith(`${panel}-`));
+	if (button) button.click();
+}
+
+function openVisualizerDialog(dialog) {
+	if (dialog.open) return;
+	if (dialog.id === "elissa-qa") {
+		saveScrollTop();
+	}
+	dialog.showModal();
+	if (dialog.id === "elissa-qa") document.getElementById("elissa-qa-keyword").focus();
+}
+
+function partyMessage(text = "", error = false) {
+	const element = document.getElementById("party-message");
+	element.textContent = text;
+	element.classList.toggle("error", error);
+}
+
+function renderPartyMembers() {
+	const members = saveCharacterStates(false);
+	document.getElementById("party-members").textContent = members.length ? `現在のメンバー（${members.length}名）：${members.map((item) => item.characterName).join("、")}` : "現在開いているキャラクターはありません。";
+	const selected = VisualizerCloud.partyRules.type(document.getElementById("party-type").value);
+	const remaining = VisualizerCloud.partyRules.remaining(partyItems);
+	document.getElementById("party-quota").textContent = `使用枠 ${VisualizerCloud.partyRules.used(partyItems)} / ${VisualizerCloud.partyRules.limit}（残り ${remaining}枠）・${selected.label}は${selected.slots}枠・最大${selected.members}名`;
+	document.getElementById("party-quota").hidden = !VisualizerCloud.current();
+	document.getElementById("party-submit").disabled = !VisualizerCloud.current() || !members.length || members.length > selected.members || selected.slots > remaining;
+	return members;
+}
+
+function openParty(register) {
+	updateAccount();
+	const selected = VisualizerCloud.partyRules.infer(Object.keys(_characters).length);
+	document.getElementById("party-type").value = selected.id;
+	renderPartyMembers();
+	partyMessage();
+	const dialog = document.getElementById("party-dialog");
+	if (!dialog.open) dialog.showModal();
+	if (register && VisualizerCloud.current()) document.getElementById("party-name").focus();
+	if (VisualizerCloud.current()) void refreshParties();
+	else {
+		partyItems = [];
+		renderParties();
+	}
+}
+
+async function refreshParties() {
+	if (!VisualizerCloud.current()) return;
+	const uid = VisualizerCloud.current().uid;
+	try {
+		const items = await VisualizerCloud.parties();
+		if (VisualizerCloud.current()?.uid !== uid) return;
+		partyItems = items;
+		renderParties();
+	} catch (error) {
+		console.error("パーティ一覧の取得", error);
+		partyMessage("パーティ一覧を取得できませんでした。接続状況やFirestoreのルールを確認してください。", true);
+	}
+}
+
+function renderParties() {
+	const list = document.getElementById("party-list");
+	list.replaceChildren();
+	renderPartyMembers();
+	if (!VisualizerCloud.current()) { list.textContent = "ログインすると保存済みパーティが表示されます。"; return; }
+	if (!partyItems.length) { list.textContent = "保存済みパーティはありません。"; return; }
+	for (const party of partyItems) {
+		const row = document.createElement("div");
+		row.className = "party-item";
+		const text = document.createElement("span");
+		text.textContent = party.name;
+		const detail = document.createElement("small");
+		const type = VisualizerCloud.partyRules.type(party.type);
+		detail.textContent = `${type.label}・${VisualizerCloud.partyRules.slots(party)}枠・${party.members.length}名：${party.members.map((item) => item.characterName || item.id).join("、")}`;
+		text.append(detail);
+		const open = document.createElement("button");
+		open.type = "button";
+		open.className = "dialog-button";
+		open.textContent = "開く";
+		open.addEventListener("click", () => openPartyMembers(party));
+		const remove = document.createElement("button");
+		remove.type = "button";
+		remove.className = "dialog-button";
+		remove.textContent = "削除";
+		remove.addEventListener("click", async () => {
+			if (!confirm(`「${party.name}」を削除しますか？`)) return;
+			try {
+				await VisualizerCloud.deleteParty(party.id);
+				partyItems = partyItems.filter((item) => item.id !== party.id);
+				renderParties();
+				partyMessage("パーティを削除しました。");
+			} catch (error) { console.error("パーティの削除", error); partyMessage("パーティを削除できませんでした。", true); }
+		});
+		row.append(text, open, remove);
+		list.append(row);
+	}
+}
+
+async function registerParty(event) {
+	event.preventDefault();
+	const name = VisualizerCloud.partyName(document.getElementById("party-name").value);
+	const members = renderPartyMembers();
+	const type = document.getElementById("party-type").value;
+	if (!name) { partyMessage("パーティ名を入力してください。", true); return; }
+	if (!members.length) { partyMessage("先にキャラクターを開いてください。", true); return; }
+	if (!VisualizerCloud.current()) { partyMessage("パーティを保存するにはログインしてください。", true); return; }
+	try { VisualizerCloud.partyRules.validate({ type, members }); }
+	catch (error) { partyMessage(error.message, true); return; }
+	if (partyItems.some((item) => item.name === name)) { partyMessage("同じ名前のパーティがすでにあります。別の名前を入力してください。", true); return; }
+	const button = document.getElementById("party-submit");
+	button.disabled = true;
+	try {
+		const party = await VisualizerCloud.saveParty({ name, members, type });
+		partyItems.unshift(party);
+		renderParties();
+		document.getElementById("party-name").value = "";
+		partyMessage(`「${name}」を保存しました。`);
+	} catch (error) { console.error("パーティの保存", error); partyMessage(error.message?.includes("パーティ枠") ? error.message : "パーティを保存できませんでした。接続状況やFirestoreのルールを確認してください。", true); }
+	finally { renderPartyMembers(); }
+}
+
+async function openPartyMembers(party) {
+	if (Object.keys(_characters).length && !confirm("現在開いているキャラクターを閉じて、このパーティを開きますか？")) return;
+	const previous = Object.keys(_characters);
+	const previousActive = getCurrentCharacter()?.id;
+	const target = new Set(party.members.map((item) => String(item.id)));
+	restoringCharacters = true;
+	showLoadingPanel();
+	try {
+		const results = [];
+		for (const member of party.members) results.push(await loadCharactorFrom(member.url, member.activePanel || "skill", true));
+		if (results.some((result) => !result)) {
+			for (const id of Object.keys(_characters).filter((id) => !previous.includes(id))) {
+				document.querySelector(`[data-characte-id="${id}"]`)?.parentElement.remove();
+				document.getElementById(`panel${id}`)?.remove();
+				delete _characters[id];
+			}
+			if (previousActive) document.querySelector(`[data-characte-id="${previousActive}"]`)?.click();
+			partyMessage("パーティの一部を読み込めませんでした。現在のキャラクターを保持しています。", true);
+			return;
+		}
+		for (const member of party.members) selectCharacterPanel(member.id, member.activePanel || "skill");
+		for (const id of previous.filter((id) => !target.has(id))) {
+			document.querySelector(`[data-characte-id="${id}"]`)?.parentElement.remove();
+			document.getElementById(`panel${id}`)?.remove();
+			delete _characters[id];
+		}
+		const active = party.members.find((member) => member.isActive) || party.members[0];
+		document.querySelector(`[data-characte-id="${active.id}"]`)?.click();
+		document.getElementById("party-dialog").close();
+		partyMessage(`「${party.name}」を開きました。`);
+	} finally {
+		restoringCharacters = false;
+		hideLoadingPanel();
+		saveCharacterStates();
+	}
+}
+
+function loadElissaQA() {
+	if (elissaQAPromise) return elissaQAPromise;
+	elissaQAState = "loading";
+	renderElissaQAStatus();
+	elissaQAPromise = getJson("../json/elissaQA.json").then((data) => {
+		if (!Array.isArray(data) || data.some((item) => !item || typeof item.question !== "string" || (typeof item.answer !== "string" && !Array.isArray(item.answer)))) {
+			throw new Error("QAデータの形式が不正です。");
+		}
+		elissaQA = data;
+		elissaQAState = "ready";
+		renderElissaQAStatus();
+		if (elissaQASearch) searchElissaQABy(elissaQASearch);
+	}).catch((error) => {
+		console.error("エリッサQAの読み込み", error);
+		elissaQAState = "error";
+		elissaQAPromise = null;
+		renderElissaQAStatus();
+	});
+	return elissaQAPromise;
+}
+
 function saveScrollTop() {
 	__currentScrollTop = document.documentElement.scrollTop || document.body.scrollTop;
 }
-async function loadScrollTop() {
-	await new Promise((resolve, reject) => {
-		setTimeout(() => {
-			document.documentElement.scrollTop = __currentScrollTop;
-			document.body.scrollTop = __currentScrollTop;
-			console.log(document.documentElement.scrollTop || document.body.scrollTop);
-		}, 0);
-	});
+function loadScrollTop() {
+	document.documentElement.scrollTop = __currentScrollTop;
+	document.body.scrollTop = __currentScrollTop;
 }
 function showHistoryPopup(page = 1) {
 	const linkInput = document.getElementById("link");
@@ -837,7 +1181,8 @@ function loadCharactor() {
 }
 function loadCharactorFrom(url, initialPanel = "skill", isAutoLoad = false) {
 	const id = getCharactorId(url);
-	if (id < 0 || id in _characters) return;
+	if (id < 0) return Promise.resolve(false);
+	if (id in _characters) return Promise.resolve(true);
 
 	return getJson(`https://lhrpg.com/lhz/api/${id}.json`)
 		.then((character) => {
@@ -941,43 +1286,26 @@ function loadCharactorFrom(url, initialPanel = "skill", isAutoLoad = false) {
 				}, 50);
 			}
 
-			// キャラクター詳細情報を含めてlocalStorageに保存（セッション状態）
-			const lastViewedCharacters = _localStorage.Read("lastViewedCharacterUrls", []);
-			const existingIndex = lastViewedCharacters.findIndex((char) => {
-				const charUrl = typeof char === "string" ? char : char.url;
-				return charUrl === url;
-			});
-
 			const characterInfo = {
 				id: id,
 				characterName: character.name || "不明",
 				playerName: character.player_name || "不明",
 				tags: Array.from(character.tags, (tag) => `[${tag}]`).join(),
-				url: url,
+				url: character.sheet_url || url,
 				date: new Date().toISOString(),
-				isActive: Object.keys(_characters).length === 1,
+				isActive: character.isDisplay || false,
 				activePanel: initialPanel,
 			};
-
-			if (existingIndex === -1) {
-				lastViewedCharacters.push(characterInfo);
-			} else {
-				lastViewedCharacters[existingIndex] = characterInfo;
-			}
-
-			_localStorage.Write("lastViewedCharacterUrls", lastViewedCharacters);
 
 			// 履歴にも追加（過去のロード履歴として蓄積）
 			const loadHistory = _localStorage.Read("character-loadHistory", {});
 
-			// 自動読み込みの場合は既存の日付を保持
-			if (isAutoLoad && loadHistory[id] && loadHistory[id].date) {
-				characterInfo.date = loadHistory[id].date;
+			if (!isAutoLoad || !loadHistory[id]) {
+				loadHistory[id] = characterInfo;
+				_localStorage.Write("character-loadHistory", loadHistory);
 			}
-
-			loadHistory[id] = characterInfo;
-
-			_localStorage.Write("character-loadHistory", loadHistory);
+			if (!restoringCharacters) saveCharacterStates();
+			return true;
 		})
 		.catch((error) => {
 			console.error("キャラクターデータの取得に失敗:", error);
@@ -985,47 +1313,37 @@ function loadCharactorFrom(url, initialPanel = "skill", isAutoLoad = false) {
 			// 404エラーの場合、履歴に削除済みとして記録
 			if (error.status === 404) {
 				const lastViewedCharacters = _localStorage.Read("lastViewedCharacterUrls", []);
-				const filteredCharacters = lastViewedCharacters.filter((char) => {
-					const charUrl = typeof char === "string" ? char : char.url;
-					return charUrl !== url;
-				});
-				_localStorage.Write("lastViewedCharacterUrls", filteredCharacters);
+				if (!isAutoLoad) {
+					const filteredCharacters = lastViewedCharacters.filter((char) => {
+						const charUrl = typeof char === "string" ? char : char.url;
+						return charUrl !== url;
+					});
+					_localStorage.Write("lastViewedCharacterUrls", filteredCharacters);
+				}
 				showAlert("このキャラクターは削除されています（404エラー）", "red");
 			} else {
 				showAlert("JSONデータの取得に失敗しました。", "red");
 			}
+			return false;
 		});
 }
 function releaseCharacter(id) {
 	if (!(id in _characters)) return;
 
 	// 削除するキャラクターの情報をセッション状態から削除（履歴は残す）
-	const removedCharacter = _characters[id];
-	if (removedCharacter && removedCharacter.sheet_url) {
-		const lastViewedCharacters = _localStorage.Read("lastViewedCharacterUrls", []);
-		const filteredCharacters = lastViewedCharacters.filter((char) => {
-			const charUrl = typeof char === "string" ? char : char.url;
-			return charUrl !== removedCharacter.sheet_url;
-		});
-		_localStorage.Write("lastViewedCharacterUrls", filteredCharacters);
-	}
-
-	const tab = document.getElementById("character-tabs").getElementsByClassName("is-active")[0];
+	const tab = document.querySelector(`[data-characte-id="${id}"]`)?.parentElement;
 	const content = document.getElementById("panel" + id);
-	tab.remove();
-	content.remove();
+	if (tab) tab.remove();
+	if (content) content.remove();
 	delete _characters[id];
 
 	const tabCollection = document.getElementById("character-tabs").children;
 	if (tabCollection.length > 1) {
-		tabCollection[1].click();
-		const id = parseInt(tabCollection[1].children[0].getAttribute("data-characte-id"));
-		Object.values(_characters).forEach((character) => {
-			character.isDisplay = character.id == id;
-		});
+		tabCollection[1].querySelector("a").click();
 	} else {
-		tabCollection[0].click();
+		tabCollection[0].querySelector("a").click();
 	}
+	saveCharacterStates();
 }
 
 // タブを並び替える関数
@@ -1190,19 +1508,30 @@ function getCharactorId(url) {
 	if (result) return parseInt(result[1]);
 	return -1;
 }
-function saveCharacterStates() {
+function saveCharacterStates(persist = true, preserved = []) {
 	// 現在の全キャラクター状態を保存（セッション復元用）
 	const characterStates = Object.values(_characters).map((character) => ({
 		id: character.id,
 		characterName: character.name || "不明",
 		playerName: character.player_name || "不明",
-		tags: character.characterTags || "",
-		url: character.sheet_url,
+		tags: character.characterTags || (Array.isArray(character.tags) ? character.tags.map((tag) => `[${tag}]`).join() : ""),
+		url: VisualizerCloud.characterUrl(character.sheet_url) || `https://lhrpg.com/lhz/pc?id=${character.id}`,
 		date: new Date().toISOString(),
 		isActive: character.isDisplay || false,
 		activePanel: character.activePanel || "skill",
 	}));
-	_localStorage.Write("lastViewedCharacterUrls", characterStates);
+	const live = VisualizerCloud.sanitizeCharacters(characterStates);
+	const ids = new Set(live.map((item) => item.id));
+	const failed = VisualizerCloud.sanitizeCharacters(preserved).filter((item) => !ids.has(item.id))
+		.map((item) => live.some((current) => current.isActive) ? { ...item, isActive: false } : item);
+	const sanitized = [...live, ...failed];
+	if (persist && !restoringCharacters) {
+		_localStorage.Write("lastViewedCharacterUrls", sanitized);
+		const user = VisualizerCloud.current();
+		if (user) VisualizerCloud.writeAccountState(localStorage, user.uid, sanitized);
+		persistCloudState();
+	}
+	return sanitized;
 }
 function getSkillChatpalettes(skill) {
 	const name = `character-${skill.characterId}`;
@@ -1245,12 +1574,8 @@ function displayCharacter(panel, character) {
 			}
 		});
 
-		// 現在のキャラクターのアクティブパネルを保存
-		const currentCharacter = getCurrentCharacter();
-		if (currentCharacter) {
-			currentCharacter.activePanel = activePanelName;
-			saveCharacterStates();
-		}
+		character.activePanel = activePanelName;
+		saveCharacterStates();
 	};
 	const skillTabButton = document.createElement("a");
 	skillTabButton.classList.add("button", "secondary");
@@ -1768,8 +2093,7 @@ function createSkillTitleRow(skill) {
 	skillTableHeadRowQACommand.style.cursor = hasQA ? "pointer" : "default";
 	if (hasQA) {
 		skillTableHeadRowQACommand.onclick = (event) => {
-			saveScrollTop();
-			$("#elissa-qa").foundation("open");
+			openVisualizerDialog(document.getElementById("elissa-qa"));
 			document.getElementById("elissa-qa-keyword").value = skill.name;
 			searchElissaQABy(skill.name);
 		};
@@ -2681,26 +3005,33 @@ function searchElissaQA() {
 	const keywordInput = document.getElementById("elissa-qa-keyword");
 	searchElissaQABy(keywordInput.value.trim());
 }
-function searchElissaQABy(keyword) {
+function renderElissaQAStatus(text = "") {
+	const status = document.getElementById("elissa-qa-status");
+	status.classList.toggle("error", elissaQAState === "error");
+	status.textContent = text || (elissaQAState === "error" ? "QAを読み込めませんでした。接続状況を確認して再読み込みしてください。"
+		: elissaQAState === "loading" ? "QAを読み込んでいます。"
+		: `キーワードを入力してください。（${elissaQA.length}件のQA）`);
+	document.getElementById("elissa-qa-retry").hidden = elissaQAState !== "error";
+}
+
+function searchElissaQABy(keyword, limit = 20) {
 	const resultArea = document.getElementById("elissa-qa-search-result");
-
-	while (resultArea.firstChild) {
-		resultArea.removeChild(resultArea.firstChild);
+	elissaQASearch = keyword.trim();
+	elissaQALimit = limit;
+	resultArea.replaceChildren();
+	document.getElementById("elissa-qa-more").hidden = true;
+	if (elissaQAState !== "ready") {
+		renderElissaQAStatus();
+		return;
 	}
-	if (keyword.length == 0) return;
-	const keywords = keyword.replace("　", " ").split(" ");
-	let results = _master.elissaQA;
-	keywords.forEach((word) => {
-		const filterd = [];
-		results.forEach((qa) => {
-			if (qa.question.includes(word) | qa.answer.join("　").includes(word)) {
-				filterd.push(qa);
-			}
-		});
-		results = filterd;
-	});
-
-	results.slice(0, 20).forEach((result) => {
+	if (!elissaQASearch) {
+		renderElissaQAStatus();
+		return;
+	}
+	const results = ElissaQA.search(elissaQA, elissaQASearch);
+	renderElissaQAStatus(results.length ? `${results.length}件のQAが見つかりました。` : "一致するQAはありません。別のキーワードでお試しください。");
+	document.getElementById("elissa-qa-more").hidden = results.length <= limit;
+	results.slice(0, limit).forEach((result) => {
 		const callout = document.createElement("div");
 		callout.classList.add("callout");
 		resultArea.appendChild(callout);
@@ -2710,22 +3041,16 @@ function searchElissaQABy(keyword) {
 		questionParagraph.textContent = result.question;
 		callout.appendChild(questionParagraph);
 
-		result.answer.forEach((a) => {
+		ElissaQA.answers(result).forEach((a) => {
 			const answerParagraph = document.createElement("p");
-			answerParagraph.innerHTML = a;
+			answerParagraph.textContent = a;
 			answerParagraph.classList.add("answer");
 			callout.appendChild(answerParagraph);
 		});
 	});
 }
 function hasElissaQA(singleKeyword) {
-	for (let index = 0; index < _master.elissaQA.length; index++) {
-		const qa = _master.elissaQA[index];
-		if (qa.question.includes(singleKeyword) | qa.answer.join("　").includes(singleKeyword)) {
-			return true;
-		}
-	}
-	return false;
+	return Boolean(singleKeyword && elissaQA.some((qa) => ElissaQA.matches(qa, singleKeyword)));
 }
 
 function appendHistory(character) {

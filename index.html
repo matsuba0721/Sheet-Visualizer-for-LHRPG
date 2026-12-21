@@ -23,13 +23,15 @@
   <title>WebSupportTools for LHRPG</title>
   <link rel="stylesheet" href="css/foundation.css">
   <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/site-header.css">
 </head>
 
 <body>
   <div class="grid-container">
     <div class="grid-x grid-padding-x">
-      <div class="large-10 medium-10 small-10 cell">
+      <div class="large-10 medium-10 small-10 cell home-brand-row">
         <a href="/"><img src="../img//head_logo.png"></a>
+        <nav class="home-header-links" aria-label="ツール"><a href="character/">シートビジュアライザ</a><a href="database/skills.html">特技データベース</a><a href="database/items.html">アイテムデータベース</a></nav>
       </div>
       <div class="large-2 medium-2 small-2 cell">
       </div>
@@ -39,8 +41,14 @@
     <div class="grid-x grid-padding-x">
       <div class="large-8 medium-8 small-8 cell callout">
         <h2>TRPG サポートツール</h2>
+        <h4><a href="character-manager/">キャラクター管理</a></h4>
+        <p>キャラクターを作成・保存し、共有リンクで公開できます。</p>
+        <p id="home-auth-links"><a href="auth.html?auth=register">新規ユーザー登録</a> ・ <a href="auth.html?auth=login">ログイン</a></p>
+        <p id="home-account-area"><a class="login-button home-account" id="home-account" data-account-menu href="auth.html?auth=login">ログイン・登録</a></p>
         <h4><a href="character/">機能的なキャラクターシート</a></h4>
         <p>キャラクターシートを読み込み、特技検索や関連QA検索、ココフォリアへの出力する機能を提供します。</p>
+        <h4><a href="database/skills.html">特技データベース</a> ・ <a href="database/items.html">アイテムデータベース</a></h4>
+        <p>公式の特技・アイテムを検索し、アイテムのプレフィックス効果とカートの合計金額を確認できます。</p>
         
         <h4><a href="material/map/">素材作成：マップビルダー</a></h4>
         <p>マップチップを配置して、マップを作成します。PNG形式でダウンロードできます。</p>        
@@ -53,6 +61,9 @@
         
         <h4><a href="material/zone/">素材作成：ゾーン情報</a></h4>
         <p>アニメで表示されるようなゾーン情報の画像を作成します。</p>
+
+        <h4><a href="material/token-sequencer/">素材作成：トークン連番メーカー</a></h4>
+        <p>トークン画像に文字の連番を重ね、アルファベットや数字入りのPNGを作成します。</p>
         
         <h4><a href="developer/enemy/list.html">オリジナルエネミーリスト</a></h4>
         <p style="margin-bottom: 0;">オリジナルのエネミーを作成、公開ができます。</p>
@@ -83,6 +94,8 @@
   <script src="https://cdn.jsdelivr.net/npm/slick-carousel@1.8.1/slick/slick.min.js"></script>
   <script src="https://coco-factory.jp/ugokuweb/wp-content/themes/ugokuweb/data/6-1-6/js/6-1-6.js"></script>
   <script src="js/theme-toggle.js"></script>
+  <script src="js/profile.js"></script>
+  <script type="module" src="js/home-account.js"></script>
 </body>
 
 </html>

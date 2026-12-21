@@ -36,7 +36,7 @@
 	 * テーマを適用
 	 * @param {string} theme - 'light' または 'dark'
 	 */
-	function applyTheme(theme) {
+	function applyTheme(theme, persist = true) {
 		const html = document.documentElement;
 
 		if (theme === THEMES.DARK) {
@@ -45,7 +45,7 @@
 			html.removeAttribute("data-theme");
 		}
 
-		localStorage.setItem(STORAGE_KEY, theme);
+		if (persist) localStorage.setItem(STORAGE_KEY, theme);
 		updateToggleButton(theme);
 	}
 
@@ -68,12 +68,17 @@
 			button.textContent = theme === THEMES.DARK ? "☀️" : "🌙";
 			button.setAttribute("aria-label", theme === THEMES.DARK ? "ライトテーマに切り替え" : "ダークテーマに切り替え");
 		}
+		for (const menuButton of document.querySelectorAll("[data-theme-toggle]")) {
+			menuButton.textContent = theme === THEMES.DARK ? "☀️ ライトテーマに切り替え" : "🌙 ダークテーマに切り替え";
+			menuButton.setAttribute("aria-label", menuButton.textContent);
+		}
 	}
 
 	/**
 	 * トグルボタンを作成
 	 */
 	function createToggleButton() {
+		if (document.querySelector("[data-account-menu]")) return;
 		// 既存のボタンがあれば削除
 		const existingButton = document.getElementById("theme-toggle");
 		if (existingButton) {
@@ -106,7 +111,7 @@
 				// ユーザーが明示的にテーマを選択していない場合のみ、システム設定に従う
 				const savedTheme = localStorage.getItem(STORAGE_KEY);
 				if (!savedTheme) {
-					applyTheme(e.matches ? THEMES.DARK : THEMES.LIGHT);
+					applyTheme(e.matches ? THEMES.DARK : THEMES.LIGHT, false);
 				}
 			});
 		}
@@ -118,7 +123,7 @@
 	function init() {
 		// 保存されたテーマまたはシステム設定のテーマを適用
 		const theme = getCurrentTheme();
-		applyTheme(theme);
+		applyTheme(theme, false);
 
 		// トグルボタンを作成
 		createToggleButton();
@@ -139,5 +144,6 @@
 		getCurrentTheme,
 		applyTheme,
 		toggleTheme,
+		updateToggleButton,
 	};
 })();

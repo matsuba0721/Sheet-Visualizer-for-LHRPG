@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<meta name="theme-color" content="#252d2d" />
+		<title>特技データベース | ログ・ホライズンTRPG</title>
+		<link rel="icon" href="../favicon.ico" />
+		<link rel="stylesheet" href="../css/site-header.css" />
+		<link rel="stylesheet" href="style.css" />
+	</head>
+	<body data-page="skills">
+		<header class="topbar">
+			<a class="brand" href="../"
+				><span class="brand-mark">L<span>H</span></span
+				><span class="brand-copy">LOG HORIZON <small>TRPG SUPPORTER</small></span></a
+			>
+			<nav class="header-links" aria-label="ツール"><a href="../character/">シートビジュアライザ</a><a href="skills.html" aria-current="page">特技データベース</a><a href="items.html">アイテムデータベース</a></nav>
+			<nav class="top-actions"><a class="login-button" id="database-account" data-account-menu href="../auth.html?auth=login">ログイン・登録</a></nav>
+		</header>
+		<main class="database">
+			<div class="heading">
+				<div>
+					<span class="kicker">LHRPG DATABASE</span>
+					<h1>特技データベース</h1>
+					<p>特技名・タグ・効果から検索し、職業やタイミングで絞り込めます。</p>
+				</div>
+			</div>
+			<p id="status" role="status" aria-live="polite">公式データを読み込んでいます。</p>
+			<button id="retry" class="secondary" type="button" hidden>再読み込み</button>
+			<p id="copy-feedback" class="copy-feedback" role="status" aria-live="polite"></p>
+			<form id="skills-filters" class="filters">
+				<div class="filter-row primary-row">
+					<label class="search-field">特技名・タグ・効果文<input name="query" type="search" placeholder="特技名・タグ・効果文で検索" /></label>
+					<fieldset>
+						<legend>分類</legend>
+						<div class="toggles" data-group="types"><button type="button" data-value="一般" aria-pressed="false">一般</button><button type="button" data-value="戦闘" aria-pressed="false">戦闘</button></div>
+					</fieldset>
+				</div>
+				<fieldset class="filter-row">
+					<legend>職業・種族・共通</legend>
+					<div id="skill-jobs" class="job-groups"></div>
+				</fieldset>
+				<button id="skills-details-toggle" class="details-toggle" type="button" aria-expanded="false" aria-controls="skills-details">詳細検索を表示 ▼</button>
+				<div id="skills-details" class="details" hidden>
+					<fieldset class="filter-row">
+						<legend>タイミング</legend>
+						<div id="skill-timings" class="toggles" data-group="timings"></div>
+					</fieldset>
+					<fieldset class="filter-row">
+						<legend>射程</legend>
+						<div id="skill-ranges" class="toggles" data-group="ranges"></div>
+					</fieldset>
+					<fieldset class="filter-row">
+						<legend>対象</legend>
+						<div id="skill-targets" class="toggles" data-group="targets"></div>
+					</fieldset>
+				</div>
+				<div class="filter-options">
+					<label><input name="showEffect" type="checkbox" checked /> 効果を表示</label><label><input name="showExplain" type="checkbox" /> 解説を表示</label><button type="reset" class="secondary clear-filters">条件をクリア</button>
+				</div>
+			</form>
+			<p id="skills-count" class="count"></p>
+			<div id="skills-results" class="results"></div>
+			<div id="skills-pagination" class="pagination"></div>
+			<footer>データ提供：<a href="https://lhrpg.com/data/json_api.html" target="_blank" rel="noopener">ログ・ホライズンTRPG 冒険窓口 JSON API</a></footer>
+		</main>
+		<script src="../js/theme-toggle.js"></script>
+		<script src="../js/profile.js"></script>
+		<script type="module" src="app.js"></script>
+	</body>
+</html>
