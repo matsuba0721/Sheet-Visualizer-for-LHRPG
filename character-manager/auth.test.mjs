@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { authErrorMessage, authModeFromSearch, authReturnUrl, changeAccountPassword, deleteAccountData, ensureUserProfile, reauthenticateAccount, saveUserProfile, submitEmailAuth, validateCredentials } from "./auth.js";
+import { authErrorMessage, authHelp, authModeFromSearch, authReturnUrl, changeAccountPassword, deleteAccountData, ensureUserProfile, reauthenticateAccount, saveUserProfile, submitEmailAuth, validateCredentials } from "./auth.js";
 
 test("homepage authentication links select only supported modes", () => {
   assert.equal(authModeFromSearch("?auth=register"), "register");
@@ -52,7 +52,20 @@ test("authentication errors are localized without exposing passwords", () => {
   assert.match(authErrorMessage({ code: "auth/operation-not-allowed" }, "login"), /Firestoreのルールでは解決しません/);
   assert.match(authErrorMessage({ code: "auth/operation-not-allowed" }, "reset"), /メール\/パスワード/);
   assert.match(authErrorMessage({ code: "auth/operation-not-allowed" }, "google"), /Google.*有効/);
+  assert.match(authErrorMessage({ code: "auth/unauthorized-domain" }, "google"), /承認済みドメイン/);
   assert.match(authErrorMessage({ code: "auth/unknown" }), /auth\/unknown/);
+});
+
+test("authentication configuration help points to the correct Firebase setting and current hostname", () => {
+  assert.deepEqual(authHelp({ code: "auth/unauthorized-domain" }, "project", "example.com"), {
+    href: "https://console.firebase.google.com/project/project/authentication/settings",
+    label: "Firebaseコンソールで承認済みドメインを確認する ↗",
+    domain: "example.com"
+  });
+  assert.equal(authHelp({ code: "auth/unauthorized-domain" }, "project", "localhost").domain, "localhost");
+  assert.equal(authHelp({ code: "auth/unauthorized-domain" }, "project").domain, "");
+  assert.equal(authHelp({ code: "auth/operation-not-allowed" }, "project").href, "https://console.firebase.google.com/project/project/authentication/providers");
+  assert.equal(authHelp({ code: "auth/popup-closed-by-user" }, "project"), null);
 });
 
 function profileApi(initial = null) {

@@ -29,6 +29,7 @@ PFタブでは人物タグ、ガイディングクリード（クリード名・
 1. Firebase プロジェクトを作成し、ウェブアプリを登録します。
 2. Authentication のログイン方法で「メール/パスワード」と Google を有効にし、利用するホストを承認済みドメインに追加します。ローカル開発の場合も `localhost` など、実際にアクセスするホストを確認してください。パスワード再設定メールを利用する場合は Authentication のテンプレートも確認してください。
    - `auth/operation-not-allowed` がメール登録・ログインで表示される場合は、[Firebase コンソールのログイン方法](https://console.firebase.google.com/project/lhz-supporter-api/authentication/providers)で「メール/パスワード」を開き、「有効にする」をオンにして「保存」を押してください。Google を使用する場合は「Google」も別途有効にしてください。Firestore のルールの公開では Authentication のプロバイダは有効になりません。
+   - `auth/unauthorized-domain` が Google ログイン・登録で表示される場合は、[Firebase コンソールの Authentication 設定](https://console.firebase.google.com/project/lhz-supporter-api/authentication/settings)の「承認済みドメイン」に、エラー画面に表示される現在のドメインを追加してください。`https://`、パス、ポート番号は付けず、`localhost` または実際の公開ドメインを登録します。`firebase-config.js` の `authDomain` は認証用ドメインであり、サイトを公開するドメインが自動的に承認されるわけではありません。変更後に認証画面を再読み込みしてください。
 3. Cloud Firestore データベースを作成し、リポジトリルートの `firestore.rules` を Firestore のルールに公開します。Firebase CLI では `firebase deploy --only firestore:rules --project lhz-supporter-api` で公開できます。既存のデータベースで利用する場合は、既存のルールとの整合性を確認してください。ユーザープロフィールを保存する `users` コレクションは初回ログイン時に自動作成されます。
 4. Firebase コンソールに表示されるウェブアプリの設定から `apiKey`、`authDomain`、`projectId`、`appId` を `firebase-config.js` に設定します。`export const firebaseConfig = { ... }` の `export` は残してください。これらはブラウザに公開される設定値です。アクセス制御には必ず Firestore ルールを使用してください。
 5. HTTP(S) でサイトを配信し、`character-manager/` にアクセスします。`file:` URL では利用できません。Google ログインにはポップアップの許可が必要です。

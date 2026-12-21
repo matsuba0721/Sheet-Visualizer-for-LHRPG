@@ -1,5 +1,5 @@
 import { firebaseConfig } from "../character-manager/firebase-config.js";
-import { authErrorMessage, authModeFromSearch, authReturnUrl, ensureUserProfile, getUserProfile, submitEmailAuth, validateCredentials } from "../character-manager/auth.js";
+import { authErrorMessage, authHelp, authModeFromSearch, authReturnUrl, ensureUserProfile, getUserProfile, submitEmailAuth, validateCredentials } from "../character-manager/auth.js";
 
 const $ = (selector) => document.querySelector(selector);
 const params = new URLSearchParams(location.search);
@@ -8,12 +8,18 @@ const destination = authReturnUrl(params.get("return"), location.href);
 let mode = requested || "login";
 let api, auth, db, user, busy = false, handled = false;
 
-function message(text = "", success = false, help = false) {
+function message(text = "", success = false, help = null) {
   const element = $("#auth-message");
   element.textContent = text;
   element.classList.toggle("success", success);
   element.hidden = !text;
   $("#auth-help").hidden = !help;
+  if (help) {
+    $("#auth-console-link").href = help.href;
+    $("#auth-console-link").textContent = help.label;
+    $("#auth-domain-area").hidden = !help.domain;
+    $("#auth-domain").textContent = help.domain || "";
+  }
 }
 
 function controls() {
@@ -82,7 +88,7 @@ async function perform(action, reset = false, redirect = true, provider = mode) 
     }
   } catch (error) {
     console.error("認証操作", error);
-    message(authErrorMessage(error, provider), false, error?.code === "auth/operation-not-allowed");
+    message(authErrorMessage(error, provider), false, authHelp(error, firebaseConfig.projectId, location.hostname));
   } finally {
     busy = false;
     controls();
@@ -91,7 +97,6 @@ async function perform(action, reset = false, redirect = true, provider = mode) 
 
 $("#auth-continue").href = destination;
 $(".auth-back").href = destination;
-$("#auth-console-link").href = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`;
 $("#auth-login-tab").addEventListener("click", () => { if (!busy) setMode("login"); });
 $("#auth-register-tab").addEventListener("click", () => { if (!busy) setMode("register"); });
 $("#auth-reset").addEventListener("click", () => { if (!busy) setMode(mode === "reset" ? "login" : "reset"); });
@@ -144,7 +149,10 @@ async function initialize() {
         if (next && requested) { location.replace(destination); return; }
       }
       if (!handled) account(next);
-    }, (error) => message(authErrorMessage(error)));
-  } catch (error) { console.error("Firebaseの初期化", error); message(authErrorMessage(error)); }
+    }, (error) => message(authErrorMessage(error), false, authHelp(error, firebaseConfig.projectId, location.hostname)));
+  } catch (error) {
+    console.error("Firebaseの初期化", error);
+    message(authErrorMessage(error), false, authHelp(error, firebaseConfig.projectId, location.hostname));
+  }
 }
 void initialize();

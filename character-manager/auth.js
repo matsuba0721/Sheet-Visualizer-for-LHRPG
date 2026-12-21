@@ -17,7 +17,7 @@ const errors = {
   "auth/popup-blocked": "ポップアップがブロックされました。ブラウザで許可してから再度お試しください。",
   "auth/account-exists-with-different-credential": "このメールアドレスには別のログイン方法が登録されています。登録時の方法でログインしてください。",
   "auth/operation-not-allowed": "このログイン方法は現在利用できません。管理者はFirebase Authenticationの「ログイン方法」で該当するプロバイダを有効にしてください。",
-  "auth/unauthorized-domain": "このサイトのドメインはFirebaseで許可されていません。管理者にお問い合わせください。"
+  "auth/unauthorized-domain": "このサイトのドメインはFirebase Authenticationで許可されていません。管理者は「設定」→「承認済みドメイン」に、このサイトのドメインを追加してください。"
 };
 
 export function authModeFromSearch(search) {
@@ -40,6 +40,19 @@ export function authErrorMessage(error, mode = "") {
     if (["register", "login", "reset"].includes(mode)) return "メール/パスワード認証は無効です。管理者はFirebase Authenticationの「ログイン方法」で「メール/パスワード」を有効にしてください。Firestoreのルールでは解決しません。";
   }
   return errors[error?.code] || `認証操作に失敗しました。接続状況やFirebaseの設定を確認してください。${error?.code ? ` (${error.code})` : ""}`;
+}
+
+export function authHelp(error, projectId, hostname = "") {
+  if (error?.code === "auth/operation-not-allowed") return {
+    href: `https://console.firebase.google.com/project/${encodeURIComponent(projectId)}/authentication/providers`,
+    label: "Firebaseコンソールでログイン方法を確認する ↗"
+  };
+  if (error?.code === "auth/unauthorized-domain") return {
+    href: `https://console.firebase.google.com/project/${encodeURIComponent(projectId)}/authentication/settings`,
+    label: "Firebaseコンソールで承認済みドメインを確認する ↗",
+    domain: hostname || ""
+  };
+  return null;
 }
 
 export function validateCredentials(mode, email, password) {
