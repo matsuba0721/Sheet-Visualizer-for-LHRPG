@@ -367,6 +367,12 @@ async function load() {
 			console.error("公式データの取得", key, result.reason);
 		}
 	}
+	if (page === "items") {
+		const effects = data.effects;
+		data.effects = effects.filter((effect) => effect.id > 999);
+		console.log(data.effects);
+	}
+
 	initializeFilters();
 	renderTab(page);
 	if (failed.length) {
