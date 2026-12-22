@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { appropriateItem, cartAdd, cartQuantity, cartTotal, compatible, craft, effectExpiry, filterEffects, filterItems, filterSkills, generalItem, itemCopyText, itemRows, magicGrade, matchesText, orderedSkillTags, prefixedItem, rangeCategory, skillCopyText, targetCategory } from "./rules.js";
+import { appropriateItem, cartAdd, cartQuantity, cartTotal, compatible, craft, effectExpiry, filterEffects, filterItems, filterSkills, generalItem, itemCopyText, itemRows, magicGrade, matchesText, namedItem, orderedSkillTags, prefixedItem, rangeCategory, skillCopyText, targetCategory } from "./rules.js";
 
 const item = { id: 1, name: "セイバー", alias: "サーベル", type: "武器", item_rank: 1, price: 70, tags: ["片手", "剣"], function: "軽い剣", recipe: "鉄" };
 const effect = { id: 110, name: "気合の", rank: 1, required_tag: "", allow_tags: ["剣", "刀"], function: "攻撃力を上げる" };
@@ -35,6 +35,46 @@ test("item filtering supports rank, type, tags, recipe and magic status", () => 
   assert.deepEqual(filterItems([item, magic], { kind: "general", name: "サーベル", recipe: "鉄" }), [item]);
   assert.deepEqual(filterItems([item, magic], { kind: "magic", min: "2", max: "3" }), [magic]);
   assert.deepEqual(filterItems([item, magic], { showGeneral: false }), [magic]);
+});
+
+test("named items are opt-in and are identified by MG4 and higher rather than non-sale alone", () => {
+  const named = { ...item, id: 2, name: "秘宝", tags: ["非売品", "M4"] };
+  const other = { ...item, id: 3, name: "通常の非売品", tags: ["非売品"] };
+  const flute = { ...item, id: 4, name: "召喚笛", type: "召喚笛", tags: ["非売品", "M2"] };
+  assert.equal(namedItem(named), true);
+  assert.equal(namedItem({ tags: ["M6"] }), true);
+  assert.equal(namedItem({ tags: ["M7"] }), true);
+  assert.equal(namedItem({ tags: ["ネームドアイテム"] }), true);
+  assert.equal(namedItem(other), false);
+  assert.equal(namedItem(flute), false);
+  assert.deepEqual(filterItems([item, named, other, flute]).map((row) => row.id).sort(), [1, 3, 4]);
+  assert.deepEqual(filterItems([item, named, other, flute], { named: true, grades: ["4"] }), [named]);
+  assert.deepEqual(itemRows([item, named], [], { named: true, showGeneral: false }), [itemRows([named], [], { named: true })[0]]);
+});
+
+test("price bounds are inclusive, accept zero, and exclude unknown prices only when a bound is active", () => {
+  const free = { ...item, id: 2, name: "無料", price: 0 };
+  const expensive = { ...item, id: 3, name: "高額", price: 100 };
+  const unknown = { ...item, id: 4, name: "価格不明", price: null };
+  assert.deepEqual(filterItems([item, free, expensive, unknown], { minPrice: "70", maxPrice: "100" }).map((row) => row.id).sort(), [1, 3]);
+  assert.deepEqual(filterItems([item, free, expensive, unknown], { maxPrice: "0" }), [free]);
+  assert.deepEqual(filterItems([item, free, expensive, unknown], { minPrice: "0" }).map((row) => row.id).sort(), [1, 2, 3]);
+  assert.deepEqual(filterItems([item, free, expensive, unknown], { minPrice: "", maxPrice: "" }).map((row) => row.id).sort(), [1, 2, 3, 4]);
+  assert.deepEqual(filterItems([item], { minPrice: "80", maxPrice: "60" }), []);
+});
+
+test("MG filters are multi-select and apply to crafted grades and final prices", () => {
+  const m2 = { ...item, id: 2, name: "魔法品", tags: ["M2"] };
+  const named = { ...item, id: 3, name: "秘宝", tags: ["M4"] };
+  const effect2 = { ...effect, id: 111, name: "別の", rank: 2 };
+  assert.deepEqual(filterItems([item, m2, named], { grades: ["2", "4"], named: true }).map((row) => row.id).sort(), [2, 3]);
+  assert.deepEqual(itemRows([item], [effect, effect2], { crafted: true, grades: ["2"] }).map((row) => row.name), ["別のセイバー"]);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true, grades: ["1"], minPrice: "100", maxPrice: "100" }).map((row) => row.name), ["気合のセイバー"]);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true, minPrice: "90", maxPrice: "110" }).map((row) => row.name), ["気合のセイバー"]);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true, minPrice: "70", maxPrice: "70" }).map((row) => row.name), ["セイバー"]);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true, grades: ["4"], named: true }), []);
+  assert.deepEqual(itemRows([named], [], { grades: ["4"] }), []);
+  assert.deepEqual(itemRows([named], [], { grades: ["4"], named: true }).map((row) => row.name), ["秘宝"]);
 });
 
 test("skill tags follow the supplied order and ignore empty tags", () => {

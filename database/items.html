@@ -64,11 +64,24 @@
 						<button id="items-details-toggle" class="details-toggle" type="button" aria-expanded="false" aria-controls="items-details">詳細検索を表示 ▼</button>
 						<div id="items-details" class="details" hidden>
 							<fieldset class="filter-row">
+								<legend>価格（G）</legend>
+								<div class="price-controls">
+									<label>下限<input name="minPrice" type="number" min="0" step="1" placeholder="指定なし" /></label>
+									<label>上限<input name="maxPrice" type="number" min="0" step="1" placeholder="指定なし" /></label>
+								</div>
+								<p class="hint">プレフィックス化したアイテムは、製作費などを含む合計価格で絞り込みます。</p>
+							</fieldset>
+							<fieldset class="filter-row">
+								<legend>アイテムのMG（マジックグレード・複数選択可）</legend>
+								<div id="item-grades" class="toggles" data-group="grades"></div>
+								<p class="hint">MG4以上はネームドアイテムです。表示するには「ネームドアイテムを表示」をオンにしてください。プレフィックス品は「プレフィックス化したアイテムを表示」で確認できます。</p>
+							</fieldset>
+							<fieldset class="filter-row">
 								<legend>プレフィックス効果（複数選択可）</legend>
 								<div class="effect-controls">
 									<label>効果名・効果文<input id="effect-search" type="search" placeholder="例：気合の、攻撃力" /></label
 									><label
-										>マジックグレード<select id="effect-grade">
+										>効果のMG<select id="effect-grade">
 											<option value="">すべて</option>
 											<option value="1">1</option>
 											<option value="2">2</option>
@@ -82,10 +95,13 @@
 							</fieldset>
 						</div>
 						<div class="filter-options">
-							<label><input name="showGeneral" type="checkbox" checked /> 一般アイテムを表示</label><label><input name="showEffect" type="checkbox" checked /> 効果・解説を表示</label>
+							<label><input name="showGeneral" type="checkbox" checked /> 一般アイテムを表示</label>
+							<label><input name="crafted" type="checkbox" /> プレフィックス化したアイテムを表示</label>
+							<label><input name="named" type="checkbox" checked /> ネームドアイテムを表示</label>
 						</div>
 						<div class="filter-options">
-							<label><input name="crafted" type="checkbox" /> プレフィックス化したアイテムも表示</label><label><input name="showRecipe" type="checkbox" /> レシピを表示</label><button type="reset" class="secondary clear-filters">条件をクリア</button>
+							<label><input name="showEffect" type="checkbox" checked /> 効果・解説を表示</label>
+							<label><input name="showRecipe" type="checkbox" /> レシピを表示</label><button type="reset" class="secondary clear-filters">条件をクリア</button>
 						</div>
 					</form>
 					<div class="result-toolbar">

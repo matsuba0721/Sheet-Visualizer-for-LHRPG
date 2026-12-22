@@ -177,6 +177,7 @@ function renderItems() {
 	filters.showRecipe = form.elements.showRecipe.checked;
 	filters.showGeneral = form.elements.showGeneral.checked;
 	filters.crafted = form.elements.crafted.checked;
+	filters.named = form.elements.named.checked;
 	filters.effectIds = state.effectIds;
 	updateRankMode();
 	const rows = itemRows(data.items, data.effects, filters);
@@ -412,7 +413,10 @@ function initializeToggles() {
 			for (const value of entries) $(`#${id}`).append(toggleButton(value));
 		}
 	}
-	if (page === "items") for (const value of itemTypes) $("#item-types").append(toggleButton(value));
+	if (page === "items") {
+		for (const value of itemTypes) $("#item-types").append(toggleButton(value));
+		for (let grade = 1; grade <= 6; grade++) $("#item-grades").append(toggleButton(String(grade)));
+	}
 	for (const group of document.querySelectorAll("[data-group]")) {
 		for (const element of group.querySelectorAll("button")) {
 			if (element.dataset.bound) continue;

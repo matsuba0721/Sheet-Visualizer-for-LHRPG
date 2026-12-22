@@ -94,6 +94,33 @@ export function magicGrade(item) {
   return null;
 }
 
+export function namedItem(item) {
+  const grade = magicGrade(item);
+  return Boolean(item && (grade >= 4 || tags(item).some((tag) => ["ネームド", "ネームドアイテム"].includes(normalize(tag)))));
+}
+
+function priceLimit(value) {
+  if (value === "" || value === null || value === undefined) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : null;
+}
+
+function itemPrice(entry) {
+  const price = entry?.price;
+  return typeof price === "number" && Number.isFinite(price) && price >= 0 ? price : null;
+}
+
+function matchesPrice(price, filters) {
+  const min = priceLimit(filters.minPrice);
+  const max = priceLimit(filters.maxPrice);
+  if (min === null && max === null) return true;
+  return price !== null && (min === null || price >= min) && (max === null || price <= max);
+}
+
+function matchesGrade(grade, grades) {
+  return !grades?.length || grades.some((value) => Number(value) === grade);
+}
+
 export function generalItem(item) {
   return Boolean(item && magicGrade(item) === null && !item.prefix_function);
 }
@@ -182,6 +209,9 @@ export function filterItems(items, filters = {}) {
     if (filters.effect && !matchesText(`${item.function || ""} ${item.prefix_function || ""}`, filters.effect)) return false;
     if (filters.kinds?.length && !filters.kinds.includes(generalItem(item) ? "general" : "magic")) return false;
     if (filters.showGeneral === false && generalItem(item)) return false;
+    if (filters.named !== true && namedItem(item)) return false;
+    if (!matchesGrade(magicGrade(item), filters.grades)) return false;
+    if (!matchesPrice(itemPrice(item), filters)) return false;
     if (filters.kind === "general" && !generalItem(item)) return false;
     if (filters.kind === "magic" && magicGrade(item) === null) return false;
     return true;
@@ -202,10 +232,13 @@ export function filterEffects(effects, filters = {}) {
 }
 
 export function itemRows(items, effects, filters = {}) {
-  const selected = filterItems(items, filters.crafted && filters.showGeneral === false ? { ...filters, showGeneral: true } : filters);
+  const baseFilters = { ...filters, grades: [], minPrice: null, maxPrice: null };
+  if (filters.crafted && filters.showGeneral === false) baseFilters.showGeneral = true;
+  const selected = filterItems(items, baseFilters);
   const ids = filters.effectIds?.length ? filters.effectIds.map(String) : filters.effectId ? [String(filters.effectId)] : [];
   const appropriate = filters.rankMode === "appropriate" || (!filters.rankMode && filters.appropriate);
-  if (!ids.length && !filters.crafted) return selected.map(itemEntry);
+  if (!ids.length && !filters.crafted) return selected.map(itemEntry).filter((entry) =>
+    matchesGrade(magicGrade(entry.item), filters.grades) && matchesPrice(entry.price, filters));
   const chosen = ids.length ? effects.filter((effect) => ids.includes(String(effect.id))) : effects;
   const rows = [];
   for (const item of selected) {
@@ -217,9 +250,10 @@ export function itemRows(items, effects, filters = {}) {
       if (result && filters.crafted && (!appropriate || appropriateItem(result, filters.appropriate))) rows.push(result);
     }
   }
-  if (filters.sort === "price") rows.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name, "ja"));
-  if (filters.sort === "name") rows.sort((a, b) => a.name.localeCompare(b.name, "ja"));
-  return rows;
+  const visible = rows.filter((entry) => matchesGrade(entry.effect ? entry.grade : magicGrade(entry.item), filters.grades) && matchesPrice(entry.price, filters));
+  if (filters.sort === "price") visible.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name, "ja"));
+  if (filters.sort === "name") visible.sort((a, b) => a.name.localeCompare(b.name, "ja"));
+  return visible;
 }
 
 export function cartAdd(cart, entry) {
