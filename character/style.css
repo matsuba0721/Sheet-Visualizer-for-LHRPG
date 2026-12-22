@@ -21,7 +21,7 @@
 .toolbar-button>span:first-child{color:#b48054}
 .visualizer-sync-status{margin:0 0 10px;color:var(--color-error);font-size:12px}
 .party-dialog #party-form label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}
-.party-dialog #party-type{display:block;width:100%;margin:6px 0 0;padding:9px;border:1px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-surface);color:var(--color-text-primary)}
+.party-dialog #party-type{display:block;width:100%;min-height: 40px;margin:6px 0 0;padding:9px;border:1px solid var(--color-border-secondary);border-radius:4px;background:var(--color-background-surface);color:var(--color-text-primary)}
 .party-section{margin-top:18px}.party-section h3{font-size:15px;color:var(--color-text-primary);margin:0 0 8px}
 .party-item{display:flex;align-items:center;gap:8px;border:1px solid var(--color-border-secondary);border-radius:4px;padding:8px;margin:6px 0}
 .party-item>span{flex:1;min-width:0;overflow-wrap:anywhere}.party-item small{display:block;color:var(--color-text-muted);font-size:11px}
