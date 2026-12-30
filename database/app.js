@@ -1,9 +1,9 @@
-import { apiUrls, cartAdd, cartQuantity, cartTotal, compatible, craft, filterEffects, filterItems, filterSkills, generalItem, itemCopyText, itemRows, itemTypes, magicGrade, orderedSkillTags, skillCopyText, skillJobs, skillRanges, skillTargets, skillTimings, tags } from "./rules.js";
+import { apiUrls, cartAdd, cartQuantity, cartTotal, compatible, craft, craftEntries, filterEffects, filterSkills, generalItem, itemCopyText, itemJobs, itemRows, itemStats, itemTypes, magicGrade, orderedSkillTags, skillCopyText, skillJobs, skillRanges, skillTargets, skillTimings, tags } from "./rules.js";
 import { firebaseConfig } from "../character-manager/firebase-config.js";
 import { getUserProfile } from "../character-manager/auth.js";
 
 const $ = (selector) => document.querySelector(selector);
-const data = { skills: [], items: [], effects: [] };
+const data = { skills: [], items: [], effects: [], crafted: [] };
 const page = document.body.dataset.page;
 const state = { pages: { skills: 1, items: 1 }, effectIds: [], craftItem: null };
 const pageSize = 50;
@@ -180,7 +180,7 @@ function renderItems() {
 	filters.named = form.elements.named.checked;
 	filters.effectIds = state.effectIds;
 	updateRankMode();
-	const rows = itemRows(data.items, data.effects, filters);
+	const rows = itemRows(data.items, data.effects, filters, data.crafted);
 	$("#items-count").textContent = `${rows.length}件`;
 	const target = $("#items-results");
 	target.replaceChildren();
@@ -189,14 +189,9 @@ function renderItems() {
 		const row = node("article", "result");
 		const content = node("div");
 		content.append(node("h3", "", entry.name));
-		meta(content, [item.type, `IR ${item.item_rank}`, magicGrade(item) === null ? "一般" : `M${magicGrade(item)}`, ...tags(item)]);
-		statLine(content, [
-			["攻撃力", item.physical_attack],
-			["魔力", item.magic_attack],
-			["命中", item.hit],
-			["行動", item.action],
-			["射程", item.range],
-		]);
+		const grade = entry.effect ? entry.grade : magicGrade(item);
+		meta(content, [item.type, `IR ${item.item_rank}`, grade === null ? "一般" : `M${grade}`, ...entry.tags]);
+		statLine(content, itemStats(item));
 		if (entry.effect) {
 			meta(content, [`${entry.effectName} / M${entry.grade}`]);
 			detail(content, "効果", entry.effect.function);
@@ -368,9 +363,7 @@ async function load() {
 		}
 	}
 	if (page === "items") {
-		const effects = data.effects;
-		data.effects = effects.filter((effect) => effect.id > 999);
-		console.log(data.effects);
+		data.crafted = craftEntries(data.items, data.effects);
 	}
 
 	initializeFilters();
@@ -421,6 +414,7 @@ function initializeToggles() {
 	}
 	if (page === "items") {
 		for (const value of itemTypes) $("#item-types").append(toggleButton(value));
+		for (const value of Object.keys(itemJobs)) $("#item-jobs").append(toggleButton(value));
 		for (let grade = 1; grade <= 6; grade++) $("#item-grades").append(toggleButton(String(grade)));
 	}
 	for (const group of document.querySelectorAll("[data-group]")) {
@@ -446,7 +440,7 @@ function renderEffectOptions() {
 	const rows = filterEffects(data.effects, filters);
 	for (const effect of rows) {
 		const selected = state.effectIds.includes(String(effect.id));
-		const element = button(`${effect.name}（MG ${effect.rank}${effect.required_tag ? `・${effect.required_tag}` : ""}）`, () => {
+		const element = button("", () => {
 			const id = String(effect.id);
 			state.effectIds = selected ? state.effectIds.filter((value) => value !== id) : [...state.effectIds, id];
 			if (!selected) $("#items-filters").elements.crafted.checked = true;
@@ -454,6 +448,9 @@ function renderEffectOptions() {
 			renderEffectOptions();
 			renderItems();
 		});
+		element.className = "effect-option";
+		element.append(node("strong", "", `${effect.name}（MG ${effect.rank}${effect.required_tag ? `・${effect.required_tag}` : ""}）`));
+		element.append(node("span", "", effect.function || ""));
 		element.title = effect.function || "";
 		element.setAttribute("aria-pressed", String(selected));
 		target.append(element);

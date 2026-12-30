@@ -35,6 +35,20 @@ export const skillTimings = ["常時", "セットアップ", "イニシアチブ
 export const skillRanges = ["至近", "武器", "1Sq", "2Sq", "3Sq", "4Sq", "5Sq", "6Sq", "その他"];
 export const skillTargets = ["自身", "単体", "1体", "2体", "3体", "4体", "範囲", "直線1", "直線2", "直線3", "直線4", "広範囲1", "広範囲2", "広範囲3", "広範囲4", "本文", "その他"];
 export const itemTypes = ["武器", "防具", "盾", "補助", "収納", "食料", "水薬", "呪薬", "霊符", "巻物", "宝珠", "楽器", "召喚笛", "魔具", "その他"];
+export const itemJobs = {
+  "守護戦士": ["剣", "槍", "槌斧", "弓", "盾", "重鎧", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "武士": ["刀", "槍", "槌斧", "弓", "重鎧", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "武闘家": ["格闘", "投擲", "軽鎧", "補助装備", "鞄"],
+  "施療神官": ["剣", "槌斧", "魔石", "盾", "重鎧", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "森呪遣い": ["槍", "槌斧", "鞭", "魔石", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "神祇官": ["刀", "弓", "魔石", "軽鎧", "補助装備", "鞄"],
+  "暗殺者": ["剣", "刀", "鞭", "弓", "軽量", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "盗剣士": ["剣", "槌斧", "鞭", "投擲", "盾", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "吟遊詩人": ["剣", "槍", "槌斧", "鞭", "弓", "楽器", "中鎧", "軽鎧", "補助装備", "鞄"],
+  "妖術師": ["杖", "軽量", "魔石", "軽鎧", "補助装備", "鞄"],
+  "召喚術師": ["杖", "鞭", "軽量", "魔石", "軽鎧", "補助装備", "鞄"],
+  "付与術師": ["杖", "軽量", "魔石", "軽鎧", "補助装備", "鞄"]
+};
 export const skillTagOrder = ["訓練", "スタイル", "支援", "準備", "援護歌", "速攻", "移動", "盾", "従者召喚", "自然", "精霊", "冷気", "幻獣", "人造", "火炎", "不死", "鞭", "構え", "両手", "槌斧", "武器攻撃", "特殊攻撃", "精神", "白兵攻撃", "魔法攻撃", "光輝", "電撃", "楽器", "射撃攻撃", "剣", "投擲", "槍", "邪毒", "二刀流", "軽量", "刀", "偵察"];
 
 export function orderedSkillTags(item) {
@@ -97,6 +111,36 @@ export function magicGrade(item) {
 export function namedItem(item) {
   const grade = magicGrade(item);
   return Boolean(item && (grade >= 4 || tags(item).some((tag) => ["ネームド", "ネームドアイテム"].includes(normalize(tag)))));
+}
+
+export function matchesJob(item, jobs) {
+  if (!jobs?.length) return true;
+  const itemTags = tags(item).map(normalize);
+  const equipmentTags = new Set(Object.values(itemJobs).flat().map(normalize));
+  if (!["武器", "防具", "盾", "補助", "収納", "楽器"].includes(item?.type) && !itemTags.some((tag) => equipmentTags.has(tag))) return true;
+  return jobs.some((job) => (itemJobs[job] || []).some((tag) => itemTags.includes(normalize(tag))));
+}
+
+export function storageRestriction(item) {
+  const text = normalize(item?.function || "").replace(/[［【]/g, "[").replace(/[］】]/g, "]");
+  const slots = [...text.matchAll(/((?:\[[^\]]+\]\s*)+)専用の\s*(?:\[?所持品スロット\]?)\s*(?:を|は)?\s*(\d+)\s*(?:個|つ)?/g)];
+  const unrestricted = [...text.matchAll(/所持品スロット\]?\s*(?:を|は)?\s*(\d+)\s*(?:個|つ)?/g)]
+    .filter((match) => !slots.some((slot) => slot.index < match.index && slot.index + slot[0].length >= match.index + match[0].length));
+  if (!slots.length) return "制限なし";
+  const restricted = slots.map((match) => `${[...match[1].matchAll(/\[([^\]]+)\]/g)].map((tag) => tag[1]).join("・")}（${match[2]}枠）`);
+  if (unrestricted.length) restricted.unshift(`制限なし（${unrestricted[0][1]}枠）`);
+  return restricted.join("／");
+}
+
+export function itemStats(item) {
+  switch (item?.type) {
+    case "武器": return [["攻撃力", item.physical_attack], ["魔力", item.magic_attack], ["命中", item.hit], ["行動", item.action], ["射程", item.range]];
+    case "楽器": return [];
+    case "防具": case "盾": return [["物理防御力", item.physical_defense], ["魔法防御力", item.magic_defense], ["行動", item.action]];
+    case "補助": return [["魔力", item.magic_attack], ["物理防御力", item.physical_defense], ["魔法防御力", item.magic_defense], ["行動", item.action]];
+    case "収納": return [["収納制限", storageRestriction(item)], ["スロット数", item.slot_size]];
+    default: return [["タイミング", item.timing], ["判定", item.roll], ["対象", item.target], ["射程", item.range]];
+  }
 }
 
 function priceLimit(value) {
@@ -198,6 +242,7 @@ export function filterItems(items, filters = {}) {
     if (filters.query && !matchesText(`${item.name || ""} ${item.alias || ""} ${tags(item).join(" ")} ${item.function || ""} ${item.recipe || ""}`, filters.query)) return false;
     if (filters.name && !matchesText(`${item.name} ${item.alias || ""}`, filters.name)) return false;
     if (!selected(item.type, filters.types || (filters.type ? [filters.type] : []))) return false;
+    if (!matchesJob(item, filters.jobs)) return false;
     if (filters.rankMode === "appropriate" || (!filters.rankMode && filters.appropriate)) {
       if (!appropriateItem(item, filters.appropriate)) return false;
     } else {
@@ -215,9 +260,21 @@ export function filterItems(items, filters = {}) {
     if (filters.kind === "general" && !generalItem(item)) return false;
     if (filters.kind === "magic" && magicGrade(item) === null) return false;
     return true;
-  }).sort((a, b) => filters.sort === "price" ? (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name, "ja")
-    : filters.sort === "name" ? a.name.localeCompare(b.name, "ja")
-    : (a.item_rank ?? 0) - (b.item_rank ?? 0) || a.name.localeCompare(b.name, "ja"));
+  }).sort((a, b) => sortItems(a, b, filters.sort));
+}
+
+export function sortItems(a, b, sort = "rank") {
+  const direction = sort.endsWith("-desc") ? -1 : 1;
+  const field = sort.replace(/-(asc|desc)$/, "");
+  const aValue = field === "price" ? itemPrice(a) : field === "name" ? a.name : a.rank ?? a.item_rank;
+  const bValue = field === "price" ? itemPrice(b) : field === "name" ? b.name : b.rank ?? b.item_rank;
+  if (aValue == null && bValue != null) return 1;
+  if (bValue == null && aValue != null) return -1;
+  if (aValue != null && bValue != null) {
+    const difference = field === "name" ? String(aValue).localeCompare(String(bValue), "ja") : aValue - bValue;
+    if (difference) return difference * direction;
+  }
+  return String(a.name || "").localeCompare(String(b.name || ""), "ja") || String(a.key || "").localeCompare(String(b.key || ""), "ja");
 }
 
 export function filterEffects(effects, filters = {}) {
@@ -231,7 +288,14 @@ export function filterEffects(effects, filters = {}) {
   }).sort((a, b) => Number(a.rank) - Number(b.rank) || a.name.localeCompare(b.name, "ja"));
 }
 
-export function itemRows(items, effects, filters = {}) {
+export function craftEntries(items, effects) {
+  return items.flatMap((item) => effects.flatMap((effect) => {
+    const entry = craft(item, effect);
+    return entry ? [entry] : [];
+  }));
+}
+
+export function itemRows(items, effects, filters = {}, craftedEntries) {
   const baseFilters = { ...filters, grades: [], minPrice: null, maxPrice: null };
   if (filters.crafted && filters.showGeneral === false) baseFilters.showGeneral = true;
   const selected = filterItems(items, baseFilters);
@@ -241,18 +305,20 @@ export function itemRows(items, effects, filters = {}) {
     matchesGrade(magicGrade(entry.item), filters.grades) && matchesPrice(entry.price, filters));
   const chosen = ids.length ? effects.filter((effect) => ids.includes(String(effect.id))) : effects;
   const rows = [];
+  const selectedIds = new Set(selected.map((item) => String(item.id)));
+  const crafted = filters.crafted ? (craftedEntries ?? craftEntries(selected, chosen)) : [];
   for (const item of selected) {
     const showBase = filters.showGeneral !== false || !generalItem(item);
     if (!ids.length && showBase) rows.push(itemEntry(item));
     if (ids.length && showBase && chosen.some((effect) => compatible(item, effect))) rows.push(itemEntry(item));
-    for (const effect of chosen) {
-      const result = craft(item, effect);
-      if (result && filters.crafted && (!appropriate || appropriateItem(result, filters.appropriate))) rows.push(result);
-    }
+  }
+  const chosenIds = new Set(chosen.map((effect) => String(effect.id)));
+  for (const result of crafted) {
+    if (selectedIds.has(String(result.id)) && chosenIds.has(String(result.effectId)) && (!appropriate || appropriateItem(result, filters.appropriate))) rows.push(result);
   }
   const visible = rows.filter((entry) => matchesGrade(entry.effect ? entry.grade : magicGrade(entry.item), filters.grades) && matchesPrice(entry.price, filters));
-  if (filters.sort === "price") visible.sort((a, b) => (a.price ?? Infinity) - (b.price ?? Infinity) || a.name.localeCompare(b.name, "ja"));
-  if (filters.sort === "name") visible.sort((a, b) => a.name.localeCompare(b.name, "ja"));
+  if (filters.sort) visible.sort((a, b) => sortItems(a, b, filters.sort));
+  else visible.sort((a, b) => sortItems(a, b, "rank") || (a.effect ? 1 : 0) - (b.effect ? 1 : 0));
   return visible;
 }
 

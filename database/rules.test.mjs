@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { appropriateItem, cartAdd, cartQuantity, cartTotal, compatible, craft, effectExpiry, filterEffects, filterItems, filterSkills, generalItem, itemCopyText, itemRows, magicGrade, matchesText, namedItem, orderedSkillTags, prefixedItem, rangeCategory, skillCopyText, targetCategory } from "./rules.js";
+import { appropriateItem, cartAdd, cartQuantity, cartTotal, compatible, craft, craftEntries, effectExpiry, filterEffects, filterItems, filterSkills, generalItem, itemCopyText, itemJobs, itemRows, itemStats, magicGrade, matchesJob, matchesText, namedItem, orderedSkillTags, prefixedItem, rangeCategory, skillCopyText, sortItems, storageRestriction, targetCategory } from "./rules.js";
 
 const item = { id: 1, name: "セイバー", alias: "サーベル", type: "武器", item_rank: 1, price: 70, tags: ["片手", "剣"], function: "軽い剣", recipe: "鉄" };
 const effect = { id: 110, name: "気合の", rank: 1, required_tag: "", allow_tags: ["剣", "刀"], function: "攻撃力を上げる" };
@@ -75,6 +75,63 @@ test("MG filters are multi-select and apply to crafted grades and final prices",
   assert.deepEqual(itemRows([item], [effect], { crafted: true, grades: ["4"], named: true }), []);
   assert.deepEqual(itemRows([named], [], { grades: ["4"] }), []);
   assert.deepEqual(itemRows([named], [], { grades: ["4"], named: true }).map((row) => row.name), ["秘宝"]);
+});
+
+test("jobs follow official equipment tags and unrestricted items remain available", () => {
+  const weapon = { ...item, tags: ["刀", "軽量"] };
+  const shield = { ...item, type: "盾", tags: ["盾"] };
+  const food = { ...item, type: "食料", tags: ["食料"] };
+  const other = { ...item, type: "その他", tags: [] };
+  assert.equal(Object.keys(itemJobs).length, 12);
+  assert.equal(matchesJob(weapon, ["暗殺者"]), true);
+  assert.equal(matchesJob(weapon, ["守護戦士"]), false);
+  assert.equal(matchesJob(weapon, ["守護戦士", "妖術師"]), true);
+  assert.equal(matchesJob(shield, ["武士"]), false);
+  assert.equal(matchesJob(shield, ["守護戦士"]), true);
+  assert.equal(matchesJob(food, ["武士"]), true);
+  assert.equal(matchesJob(other, ["武士"]), true);
+  assert.deepEqual(filterItems([item, weapon, shield, food], { jobs: ["武士"] }).map((row) => row.type), ["武器", "食料"]);
+  assert.deepEqual(itemRows([item], [effect], { jobs: ["武士"], crafted: true }), []);
+  assert.equal(itemRows([item], [effect], { jobs: ["守護戦士"], crafted: true }).length, 2);
+});
+
+test("crafted entries are generated before rendering and filtered without regenerating", () => {
+  const entries = craftEntries([item], [effect]);
+  assert.equal(entries.length, 1);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true }, entries)[1], entries[0]);
+  assert.equal(itemRows([item], [effect], {}, entries).length, 1);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true, grades: ["2"] }, entries), []);
+  assert.deepEqual(itemRows([item], [effect], { crafted: true, effectIds: ["missing"] }, entries), []);
+});
+
+test("sort supports ascending and descending rank, name and price with unknown prices last", () => {
+  const a = { name: "あ", item_rank: 2, price: 10 };
+  const b = { name: "い", item_rank: 1, price: 0 };
+  const c = { name: "う", item_rank: 3, price: null };
+  const names = (sort) => filterItems([c, a, b], { sort }).map((item) => item.name);
+  assert.deepEqual(names("rank"), ["い", "あ", "う"]);
+  assert.deepEqual(names("rank-desc"), ["う", "あ", "い"]);
+  assert.deepEqual(names("name"), ["あ", "い", "う"]);
+  assert.deepEqual(names("name-desc"), ["う", "い", "あ"]);
+  assert.deepEqual(names("price"), ["い", "あ", "う"]);
+  assert.deepEqual(names("price-desc"), ["あ", "い", "う"]);
+  assert.deepEqual(itemRows([a, b, c], [], { sort: "price-desc" }).map((entry) => entry.name), ["あ", "い", "う"]);
+  assert.equal(sortItems({ name: "同", price: 0 }, { name: "同", price: null }, "price-desc"), -1);
+});
+
+test("category stats and storage restrictions use the official item fields and effect wording", () => {
+  const stats = { physical_attack: 1, magic_attack: 2, hit: 3, action: 0, range: "至近", physical_defense: 4, magic_defense: 5, timing: "ムーブ", roll: "自動成功", target: "単体", slot_size: 0 };
+  assert.deepEqual(itemStats({ ...stats, type: "武器" }), [["攻撃力", 1], ["魔力", 2], ["命中", 3], ["行動", 0], ["射程", "至近"]]);
+  assert.deepEqual(itemStats({ ...stats, type: "防具" }), [["物理防御力", 4], ["魔法防御力", 5], ["行動", 0]]);
+  assert.deepEqual(itemStats({ ...stats, type: "盾" }), itemStats({ ...stats, type: "防具" }));
+  assert.deepEqual(itemStats({ ...stats, type: "補助" }), [["魔力", 2], ["物理防御力", 4], ["魔法防御力", 5], ["行動", 0]]);
+  assert.deepEqual(itemStats({ ...stats, type: "楽器" }), []);
+  assert.deepEqual(itemStats({ ...stats, type: "収納" }), [["収納制限", "制限なし"], ["スロット数", 0]]);
+  for (const type of ["食料", "水薬", "呪薬", "霊符", "巻物", "宝珠", "召喚笛", "魔具", "その他"])
+    assert.deepEqual(itemStats({ ...stats, type }), [["タイミング", "ムーブ"], ["判定", "自動成功"], ["対象", "単体"], ["射程", "至近"]]);
+  assert.equal(storageRestriction({ function: "あなたは[水薬][呪薬]専用の所持品スロットを4個持つ。" }), "水薬・呪薬（4枠）");
+  assert.equal(storageRestriction({ function: "あなたは所持品スロットを8個持つ。加えて［消耗品］専用の所持品スロットを5個持つ。" }), "制限なし（8枠）／消耗品（5枠）");
+  assert.equal(storageRestriction({ function: "あなたは所持品スロットを3個持つ。" }), "制限なし");
 });
 
 test("skill tags follow the supplied order and ignore empty tags", () => {

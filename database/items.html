@@ -38,6 +38,10 @@
 						<div class="filter-row primary-row">
 							<label class="search-field">アイテム名・別名・タグ・効果・レシピ<input name="query" type="search" placeholder="名前・タグ・効果・レシピで検索" /></label>
 						</div>
+						<fieldset class="filter-row">
+							<legend>メイン職業（複数選択可）</legend>
+							<div id="item-jobs" class="toggles" data-group="jobs"></div>
+						</fieldset>
 						<fieldset class="filter-row rank-filter">
 							<legend>アイテムランク</legend>
 							<div class="rank-toolbar">
@@ -55,7 +59,6 @@
 									<label id="rank-appropriate" hidden>適正ランク（CR）<input name="appropriate" type="number" min="1" max="99" step="1" placeholder="例：10" /></label>
 								</div>
 							</div>
-							<p class="hint">適正ランクは指定CR以下を表示し、プレフィックス品はIRがCR−5未満の場合に除外します。効果文に失効CRがあるアイテムも、そのCR以上では除外します。</p>
 						</fieldset>
 						<fieldset class="filter-row">
 							<legend>アイテム種別</legend>
@@ -91,7 +94,7 @@
 								</div>
 								<div id="effect-options" class="effect-options" aria-label="選択できるプレフィックス効果"></div>
 								<div id="selected-effects" class="selected-effects" aria-label="選択中のプレフィックス効果"></div>
-								<p class="hint">選択した効果に対応する一般アイテムを表示します。効果は複数選択できます。</p>
+								<p class="hint">選択した効果に対応する一般アイテムとプレフィックス品を表示します。効果は複数選択できます。</p>
 							</fieldset>
 						</div>
 						<div class="filter-options">
@@ -108,9 +111,12 @@
 						<p id="items-count" class="count"></p>
 						<label
 							>並び順<select id="items-sort" name="sort" form="items-filters">
-								<option value="rank">ランク順</option>
-								<option value="name">名前順</option>
-								<option value="price">価格順</option>
+								<option value="rank">ランク：昇順</option>
+								<option value="rank-desc">ランク：降順</option>
+								<option value="name">名前：昇順</option>
+								<option value="name-desc">名前：降順</option>
+								<option value="price">価格：昇順</option>
+								<option value="price-desc">価格：降順</option>
 							</select></label
 						>
 					</div>
